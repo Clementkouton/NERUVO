@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   NERUVO — Styles globaux. FLAT DESIGN STRICT : uniquement des
+   aplats unis (aucune couleur linéaire/radiale/conique, aucune
+   ombre colorée floue).
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-surface-subtle text-ink-dark font-sans antialiased;
+}
+
+html.dark body {
+  @apply bg-surface-dark text-ink-on-dark;
+}
+
+/* — Bordures utilitaires (flat, 1–2 px solides) — */
+@layer utilities {
+  .border-flat { @apply border-2 border-line-light; }
+  html.dark .border-flat { @apply border-line-dark; }
+  .card-flat { @apply bg-surface-light border-2 border-line-light rounded-2xl; }
+  html.dark .card-flat { @apply bg-surface-dark-subtle border-line-dark; }
+}
+
+/* — Titres — */
+h1, h2, h3, h4 {
+  @apply font-bold tracking-tight;
+}
+
+/* — Markdown des leçons (.md-body) — */
+.md-body { @apply text-[15px] leading-7 text-ink-dark; }
+html.dark .md-body { @apply text-ink-on-dark; }
+.md-body h2 { @apply text-xl font-bold mt-6 mb-3 text-primary; }
+html.dark .md-body h2 { @apply text-accent; }
+.md-body h3 { @apply text-lg font-semibold mt-5 mb-2; }
+.md-body p { @apply my-3; }
+.md-body ul, .md-body ol { @apply my-3 pl-5 space-y-1.5; }
+.md-body ul { @apply list-disc; }
+.md-body ol { @apply list-decimal; }
+.md-body code { @apply font-mono text-[13px] bg-primary-50 text-primary-600 px-1.5 py-0.5 rounded-md border border-primary-100; }
+html.dark .md-body code { @apply bg-primary-900 text-accent-200 border-line-dark; }
+.md-body pre { @apply my-4 p-4 rounded-xl bg-surface-dark border-2 border-line-dark overflow-x-auto; }
+.md-body pre code { @apply bg-transparent text-ink-on-dark border-0 p-0 text-[13px] leading-6; }
+.md-body a { @apply text-primary underline decoration-accent decoration-2 underline-offset-2; }
+html.dark .md-body a { @apply text-accent; }
+.md-body blockquote { @apply border-l-4 border-accent pl-4 italic my-4 text-ink-muted; }
+.md-body table { @apply my-4 w-full border-collapse text-sm; }
+.md-body th, .md-body td { @apply border-2 border-line-light px-3 py-2 text-left; }
+html.dark .md-body th, html.dark .md-body td { @apply border-line-dark; }
+.md-body th { @apply bg-surface-subtle font-semibold; }
+
+/* — Scrollbars discrètes — */
+* { scrollbar-width: thin; scrollbar-color: #DCE2EC transparent; }
+html.dark * { scrollbar-color: #1E293B transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: #DCE2EC; border-radius: 8px; }
+html.dark *::-webkit-scrollbar-thumb { background: #1E293B; }
+
+/* — Monaco : adapter au thème — */
+.monaco-editor, .monaco-editor-background, .monaco-editor .margin { background-color: transparent !important; }
+
+/* — Terminal simulé — */
+.term-line { @apply font-mono text-[13px] leading-6 whitespace-pre-wrap; }
+
+/* — Barre d'XP animée (largeur uniquement, aucune couleur de fond dégradée) — */
+.xp-fill { transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1); }
