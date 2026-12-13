@@ -135,3 +135,31 @@ export function validateRules(rules: LessonValidationRules | null | undefined, c
     res.push({ label: `Commandes requises exécutées (${n}/${total})`, ok: n === total });
   }
   if (r.state) {
+    const st = ctx.shellState ?? {};
+    const git = st.git;
+    const stRules = r.state;
+    if (stRules.gitInit != null) res.push({ label: "Dépôt Git initialisé (.git présent)", ok: !!git?.inited === !!stRules.gitInit });
+    if (stRules.commits != null) res.push({ label: `Au moins ${stRules.commits} commit(s)`, ok: (git?.commits.length ?? 0) >= stRules.commits });
+    if (stRules.commitMsg) res.push({ label: `Un commit contient « ${stRules.commitMsg} »`, ok: !!git?.commits.some(c => c.msg.indexOf(stRules.commitMsg!) !== -1) });
+    const shell = ctx.shellObj;
+    const fileChecks: ["fileExists" | "fileMissing" | "fileMissing2", "exists" | "missing"][] = [
+      ["fileExists", "exists"],
+      ["fileMissing", "missing"],
+      ["fileMissing2", "missing"],
+    ];
+    fileChecks.forEach(([k, mode]) => {
+      const path = stRules[k];
+      if (!path || !shell) return;
+      const present = shell.exists(path);
+      res.push({
+        label: (mode === "exists" ? "Fichier présent : " : "Fichier supprimé : ") + path,
+        ok: mode === "exists" ? present : !present,
+      });
+    });
+    if (stRules.cwdEndsWith) {
+      res.push({ label: "Répertoire courant : …/" + stRules.cwdEndsWith, ok: !!st.cwd && st.cwd.endsWith(stRules.cwdEndsWith) });
+    }
+  }
+  if (r.canvas && ctx.canvasResult) res.push(ctx.canvasResult);
+  return res;
+}
