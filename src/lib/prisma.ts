@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 
 // Singleton Prisma : évite d'épuiser les connexions en dev (hot reload)
-const globalForPrisma = globalThis as unknown as { PrismaClient };
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 export const prisma =
   globalForPrisma.prisma ??
