@@ -1,0 +1,20 @@
+# dépendances
+node_modules/
+
+# build Next.js
+.next/
+out/
+
+# environnement
+.env
+.env.local
+.env*.local
+
+# prisma
+prisma/*.db
+
+# divers
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+*.log

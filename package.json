@@ -1,0 +1,49 @@
+{
+  "name": "neruvo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NERUVO — Plateforme d'apprentissage gamifiée du code avec Mentor IA Groq (Next.js App Router, PostgreSQL + Prisma)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:push": "prisma db push",
+    "db:generate": "prisma generate",
+    "db:studio": "prisma studio",
+    "seed:courses": "tsx scripts/scrape-and-seed-courses.ts",
+    "postinstall": "prisma generate"
+  },
+  "prisma": {
+    "seed": "tsx scripts/scrape-and-seed-courses.ts"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "@prisma/client": "^6.2.1",
+    "@tabler/icons-react": "^3.29.0",
+    "bcryptjs": "^2.4.3",
+    "cheerio": "^1.0.0",
+    "groq-sdk": "^0.26.0",
+    "jose": "^5.9.6",
+    "next": "^15.1.6",
+    "nodemailer": "^6.9.16",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-markdown": "^9.0.3",
+    "remark-gfm": "^4.0.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.10.5",
+    "@types/nodemailer": "^6.4.17",
+    "@types/react": "^19.0.4",
+    "@types/react-dom": "^19.0.2",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "prisma": "^6.2.1",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}
