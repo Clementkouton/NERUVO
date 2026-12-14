@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { BUILDS } from "@/data/builds";
-import { IconRocket, IconBolt, IconCircleCheck, IconArrowRight } from "@tabler/icons-react";
+import { IconRocket, IconBolt, IconCircleCheck, IconArrowRight, IconListCheck, IconVideo } from "@tabler/icons-react";
 import { Chip } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +73,14 @@ export default async function BuildsPage() {
               </div>
               <h3 className="mt-3 text-base font-extrabold text-slate-900 dark:text-white">{b.title}</h3>
               <p className="mt-1 flex-1 text-sm leading-6 text-slate-500 dark:text-slate-400">{b.description}</p>
+              <ul className="mt-3 space-y-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <li className="flex items-center gap-2">
+                  <IconListCheck size={14} className="text-accent" /> {b.guide.steps.length} étapes guidées · grille d&apos;évaluation incluse
+                </li>
+                <li className="flex items-center gap-2">
+                  <IconVideo size={14} className="text-accent" /> Vidéo FR : {b.video.author}
+                </li>
+              </ul>
               <div className="mt-4 flex items-center justify-between">
                 <span className={cn("rounded-lg px-2.5 py-1 text-[11px] font-bold", LANG_BADGE[b.language] ?? "")}>{b.language}</span>
                 <Chip>{b.difficulty}</Chip>
