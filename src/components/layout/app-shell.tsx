@@ -7,7 +7,6 @@
 // ============================================================
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   IconLayoutDashboard, IconSchool, IconTarget, IconRocket, IconTrophy, IconCertificate,
@@ -70,7 +69,7 @@ function usePageMeta(searchIndex: SearchEntry[]) {
 }
 
 export function AppShell({ user, searchIndex, children }: { user: ShellUser; searchIndex: SearchEntry[]; children: React.ReactNode }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [query, setQuery] = useState("");
   const router = useRouter();
   const pathname = usePathname();
@@ -93,12 +92,10 @@ export function AppShell({ user, searchIndex, children }: { user: ShellUser; sea
       {/* Logo NERUVO */}
       <div className="flex h-16 shrink-0 items-center border-b border-slate-200 px-5 dark:border-slate-800">
         <Link href="/dashboard" className="inline-flex items-center" aria-label="NERUVO">
-          <Image src="/images/logo-light.png" alt="NERUVO" width={124} height={(124 * 152) / 512} priority className="block dark:hidden" />
-          <Image src="/images/logo-dark.png" alt="NERUVO" width={124} height={(124 * 152) / 512} priority className="hidden dark:block" />
+          {/* eslint-disable @next/next/no-img-element */}
+          <img src="/images/logo-light.png" alt="NERUVO" width={124} height={32} className="block dark:hidden" />
+          <img src="/images/logo-dark.png" alt="NERUVO" width={124} height={32} className="hidden dark:block" />
         </Link>
-        <button onClick={() => setMobileOpen(false)} className="ml-auto rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden dark:hover:bg-[#1E293B]" aria-label="Fermer le menu">
-          <IconX size={18} />
-        </button>
       </div>
 
       {/* Menu principal */}
@@ -111,7 +108,7 @@ export function AppShell({ user, searchIndex, children }: { user: ShellUser; sea
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={() => setDrawerOpen(false)}
                   className={cn(
                     "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
                     active
@@ -131,7 +128,7 @@ export function AppShell({ user, searchIndex, children }: { user: ShellUser; sea
       {/* Section inférieure : carte Pro + paramètres + déconnexion */}
       <div className="shrink-0 space-y-3 border-t border-slate-200 px-3 py-4 dark:border-slate-800">
         {!user.isProActive && (
-          <Link href="/pricing" onClick={() => setMobileOpen(false)}
+          <Link href="/pricing" onClick={() => setDrawerOpen(false)}
             className="block rounded-xl border-2 border-accent bg-accent-soft p-3.5 transition-colors hover:border-accent-hover dark:bg-[#161F33]">
             <p className="flex items-center gap-1.5 text-sm font-extrabold text-primary dark:text-accent">
               <IconCrown size={16} className="text-accent" /> NERUVO Pro
@@ -155,7 +152,7 @@ export function AppShell({ user, searchIndex, children }: { user: ShellUser; sea
         )}
         <Link
           href="/settings"
-          onClick={() => setMobileOpen(false)}
+          onClick={() => setDrawerOpen(false)}
           className={cn(
             "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
             pathname.startsWith("/settings")
@@ -183,9 +180,9 @@ export function AppShell({ user, searchIndex, children }: { user: ShellUser; sea
       </aside>
 
       {/* Sidebar mobile (overlay) */}
-      {mobileOpen && (
+      {drawerOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-slate-950/60" onClick={() => setMobileOpen(false)} />
+          <div className="absolute inset-0 bg-slate-950/60" onClick={() => setDrawerOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-64 flex-col border-r border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-[#0B1120]">
             {sidebar}
           </aside>
@@ -196,7 +193,7 @@ export function AppShell({ user, searchIndex, children }: { user: ShellUser; sea
       <div className="flex min-h-screen flex-col lg:pl-64">
         {/* Topbar h-16 */}
         <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 dark:border-slate-800 dark:bg-[#0B1120]/95">
-          <button onClick={() => setMobileOpen(true)} className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-[#1E293B]" aria-label="Ouvrir le menu">
+          <button onClick={() => setDrawerOpen(true)} className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-[#1E293B]" aria-label="Ouvrir le menu">
             <IconMenu size={20} />
           </button>
 
