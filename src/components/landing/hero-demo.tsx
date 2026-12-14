@@ -99,7 +99,9 @@ export function HeroDemo() {
           </div>
         </div>
         <pre className="mt-2 min-h-20 rounded-lg border-2 border-line-light bg-surface-subtle p-3 font-mono text-[12.5px] leading-6 text-ink-dark dark:border-line-dark dark:bg-surface-dark dark:text-ink-on-dark">
-          <code>{output || "▶ Clique sur « Exécuter » — le code tourne vraiment, ici, sans serveur."}</code>
+          {/* whitespace-pre-wrap + break-words : le texte long passe à la ligne
+              au lieu de déborder horizontalement de la mini-console */}
+          <code className="whitespace-pre-wrap break-words">{output || "▶ Clique sur « Exécuter » — le code tourne vraiment, ici, sans serveur."}</code>
         </pre>
       </div>
     </div>

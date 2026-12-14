@@ -16,7 +16,17 @@ const COLS = [
       { href: "/pricing", label: "Tarifs" },
       { href: "/certificates", label: "Mes certificats" },
       { href: "/verify", label: "Vérifier un certificat" },
-      { href: "/leaderboard", label: "Classement" },
+      { href: "/practice/packs", label: "Packs d'entraînement" },
+    ],
+  },
+  {
+    title: "Communauté",
+    links: [
+      { href: "/community", label: "Fil Communautaire" },
+      { href: "/community/showcase", label: "Vitrine de Projets" },
+      { href: "/community/monthly-challenge", label: "Défi Mensuel" },
+      { href: "/community/30-nites", label: "#30NitesOfCode" },
+      { href: "/blog", label: "Blog & Guides" },
     ],
   },
   {
@@ -25,7 +35,7 @@ const COLS = [
       { href: "/terms", label: "Conditions d'utilisation" },
       { href: "/privacy", label: "Politique de confidentialité" },
       { href: "/pricing#paiement", label: "Paiement SasPay" },
-      { href: "/#faq", label: "FAQ" },
+      { href: "/leaderboard", label: "Classement XP" },
     ],
   },
 ];
@@ -37,7 +47,7 @@ const COLS = [
 export function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-[#090D16] dark:text-slate-400">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1.2fr_1fr]">
         <div>
           {/* Logo responsive : version claire en mode clair, version sombre en mode sombre */}
           <span className="inline-flex items-center">
