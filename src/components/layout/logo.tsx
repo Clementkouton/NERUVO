@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -14,27 +13,32 @@ interface Props {
 }
 
 export function Logo({ variant = "light", className, href = "/", width = 132 }: Props) {
+  const h = Math.round((width * 100) / 384);
   if (variant === "auto") {
     return (
       <Link href={href} className={cn("inline-flex shrink-0 items-center", className)} aria-label="NERUVO — accueil">
-        <Image src="/images/logo-light.png" alt="NERUVO" width={width} height={(width * 152) / 512} priority className="block dark:hidden" />
-        <Image src="/images/logo-dark.png" alt="NERUVO" width={width} height={(width * 152) / 512} priority className="hidden dark:block" />
+        {/* eslint-disable @next/next/no-img-element */}
+        <img src="/images/logo-light.png" alt="NERUVO" width={width} height={h} className="block dark:hidden" />
+        <img src="/images/logo-dark.png" alt="NERUVO" width={width} height={h} className="hidden dark:block" />
       </Link>
     );
   }
   return (
     <Link href={href} className={cn("inline-flex shrink-0 items-center", className)} aria-label="NERUVO — accueil">
-      <Image
+      {/* eslint-disable @next/next/no-img-element */}
+      <img
         src={variant === "light" ? "/images/logo-light.png" : "/images/logo-dark.png"}
         alt="NERUVO"
         width={width}
-        height={(width * 152) / 512}
-        priority
+        height={h}
       />
     </Link>
   );
 }
 
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
-  return <Image src="/images/icon-mark.png" alt="NERUVO" width={size} height={size} className={className} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/images/icon-mark.png" alt="NERUVO" width={size} height={size} className={className} />
+  );
 }

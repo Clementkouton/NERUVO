@@ -1,14 +1,12 @@
-// Voir logo-light.png/route.ts — repli base64 pour le logo sombre.
-import { NextResponse } from "next/server";
-import { LOGO_DARK_PNG } from "@/lib/logo-assets";
+// Voir logo-light.png/route.ts — repli SVG pour le logo sombre.
+import { LOGO_DARK_SVG } from "@/lib/logo-assets";
 
 export const runtime = "nodejs";
 
 export async function GET() {
-  const buffer = Buffer.from(LOGO_DARK_PNG, "base64");
-  return new NextResponse(new Uint8Array(buffer), {
+  return new Response(LOGO_DARK_SVG, {
     headers: {
-      "Content-Type": "image/png",
+      "Content-Type": "image/svg+xml",
       "Cache-Control": "public, max-age=31536000, immutable",
     },
   });
