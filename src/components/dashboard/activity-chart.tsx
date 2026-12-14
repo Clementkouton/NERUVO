@@ -2,8 +2,9 @@
 
 // ============================================================
 // Graphique d'activité XP — barres empilées unies (#0A1D56 leçons,
-// #FFA500 bonus) avec filtre « Cette semaine / Ce mois », style
-// Finexy adapté en flat design zéro dégradé.
+// #FFA500 bonus) avec filtre « Cette semaine / Ce mois » et
+// INFOBULLE DÉTAILLÉE au survol (leçons / bonus / total du jour).
+// Style Finexy adapté en flat design zéro dégradé.
 // ============================================================
 import { useMemo, useState } from "react";
 import { activitySeries, type ActivityPoint } from "@/lib/xp";
@@ -14,6 +15,7 @@ export interface BonusDate { createdAt: Date; xpAwarded: number }
 
 export function ActivityChart({ completions, bonuses }: { completions: CompletionDate[]; bonuses: BonusDate[] }) {
   const [granularity, setGranularity] = useState<"week" | "month">("week");
+  const [hovered, setHovered] = useState<number | null>(null);
 
   const series: ActivityPoint[] = useMemo(
     // Dates sérialisées depuis le serveur → reconverties en Date locales.
@@ -27,6 +29,8 @@ export function ActivityChart({ completions, bonuses }: { completions: Completio
 
   const maxY = Math.max(...series.map(s => s.total), 15);
   const weekTotal = series.reduce((s, p) => s + p.total, 0);
+  const best = series.reduce((b, p) => (p.total > b.total ? p : b), series[0]);
+  const activeDay = hovered != null ? series[hovered] : null;
 
   return (
     <div>
@@ -34,7 +38,7 @@ export function ActivityChart({ completions, bonuses }: { completions: Completio
         <div>
           <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Activité XP</h3>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {weekTotal} XP {granularity === "week" ? "cette semaine" : "ce mois"} — 15 XP par leçon, +5 bonus défis, +50 projets
+            {weekTotal} XP {granularity === "week" ? "cette semaine" : "ce mois"} — record : {best?.total ?? 0} XP le {best?.label ?? "—"} · 15 XP par leçon, +5 défis, +50 projets
           </p>
         </div>
         {/* Filtre Cette semaine / Ce mois */}
@@ -56,22 +60,65 @@ export function ActivityChart({ completions, bonuses }: { completions: Completio
         </div>
       </div>
 
-      {/* Barres empilées unies */}
-      <div className="mt-5 flex h-52 items-end gap-2.5 sm:gap-4">
-        {series.map(p => {
-          const lessonH = (p.lessonXp / maxY) * 100;
-          const bonusH = (p.bonusXp / maxY) * 100;
-          return (
-            <div key={p.key} className="flex flex-1 flex-col items-center gap-1.5">
-              <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-300">{p.total || ""}</span>
-              <div className="flex w-full flex-1 flex-col justify-end" title={`${p.lessonXp} XP leçons + ${p.bonusXp} XP bonus`}>
-                <div className="xp-fill w-full rounded-t-md bg-accent" style={{ height: `${bonusH}%` }} />
-                <div className="xp-fill w-full bg-primary" style={{ height: `${lessonH}%`, borderRadius: bonusH > 0 ? 0 : "6px 6px 0 0" }} />
+      {/* Barres empilées unies + infobulle détaillée */}
+      <div className="relative mt-5">
+        {activeDay && hovered != null && (
+          <div
+            className="pointer-events-none absolute bottom-full z-10 mb-2 w-44 rounded-xl border-2 border-line-dark bg-surface-light p-2.5 shadow-[3px_3px_0px_#0A1D56] dark:bg-[#111827]"
+            style={{
+              left: `${Math.min(Math.max(((hovered + 0.5) / series.length) * 100, 12), 82)}%`,
+              transform: "translateX(-50%)",
+            }}
+            role="tooltip"
+          >
+            <p className="text-xs font-extrabold text-slate-900 dark:text-white">{granularity === "week" ? "Journée" : "Jour"} — {activeDay.label}</p>
+            <dl className="mt-1.5 space-y-1 font-mono text-[11px] font-bold">
+              <div className="flex items-center justify-between">
+                <dt className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400"><span className="h-2.5 w-2.5 rounded-sm bg-primary" /> Leçons</dt>
+                <dd className="text-slate-900 dark:text-white">{activeDay.lessonXp} XP</dd>
               </div>
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{p.label}</span>
-            </div>
-          );
-        })}
+              <div className="flex items-center justify-between">
+                <dt className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400"><span className="h-2.5 w-2.5 rounded-sm bg-accent" /> Bonus</dt>
+                <dd className="text-slate-900 dark:text-white">{activeDay.bonusXp} XP</dd>
+              </div>
+              <div className="flex items-center justify-between border-t-2 border-line-light pt-1 dark:border-line-dark">
+                <dt className="text-slate-600 dark:text-slate-400">Total</dt>
+                <dd className="text-accent">{activeDay.total} XP</dd>
+              </div>
+            </dl>
+          </div>
+        )}
+        <div className="flex h-52 items-end gap-2.5 sm:gap-4">
+          {series.map((p, i) => {
+            const lessonH = (p.lessonXp / maxY) * 100;
+            const bonusH = (p.bonusXp / maxY) * 100;
+            return (
+              <div
+                key={p.key}
+                className="flex flex-1 flex-col items-center gap-1.5"
+                onMouseEnter={() => setHovered(i)}
+                onMouseLeave={() => setHovered(h => (h === i ? null : h))}
+              >
+                <span className={cn(
+                  "text-[11px] font-extrabold transition-colors",
+                  hovered === i ? "text-accent" : "text-slate-700 dark:text-slate-300"
+                )}>
+                  {p.total || ""}
+                </span>
+                <div
+                  className={cn(
+                    "flex w-full flex-1 flex-col justify-end rounded-md transition-colors",
+                    hovered === i && "bg-primary-50 dark:bg-[#161F33]"
+                  )}
+                >
+                  <div className="xp-fill w-full rounded-t-md bg-accent" style={{ height: `${bonusH}%` }} />
+                  <div className="xp-fill w-full bg-primary" style={{ height: `${lessonH}%`, borderRadius: bonusH > 0 ? 0 : "6px 6px 0 0" }} />
+                </div>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{p.label}</span>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Légende */}
