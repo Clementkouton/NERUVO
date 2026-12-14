@@ -1,3 +1,12 @@
+// ============================================================
+// NERUVO — Assemblage du catalogue pédagogique
+// Le catalogue complet est stocké en fragments valides dans
+// src/data/catalog-parts/ (lisibles et diffables). Ce script les
+// fusionne en src/data/catalog.json — exécuté automatiquement au
+// `npm install` (hook postinstall) et au build.
+// Fragments de cours partageant un slug → fusion des chapitres.
+// V2 : transporte aussi les cartes vidéos FR (videos, chapterVideos).
+// ============================================================
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +22,8 @@ const chunkFiles = ["courses-1a", "courses-1b", "courses-2", "courses-3", "cours
 const fragments = chunkFiles.flatMap(n => read(`${n}.json`));
 const tail = read("part-last.json");
 
+// Fusion : les fragments qui partagent un slug (ex : python en 1a + 1b)
+// voient leurs chapitres concaténés dans l'ordre d'apparition.
 const bySlug = new Map();
 const order = [];
 for (const frag of fragments) {
@@ -33,6 +44,8 @@ const catalog = {
   leaderboard: tail.leaderboard ?? [],
   sqlDb: tail.sqlDb ?? {},
   plans: tail.plans ?? [],
+  videos: tail.videos ?? {},
+  chapterVideos: tail.chapterVideos ?? {},
 };
 
 const lessons = catalog.courses.reduce(
@@ -40,4 +53,4 @@ const lessons = catalog.courses.reduce(
   0
 );
 writeFileSync(outFile, JSON.stringify(catalog, null, 2), "utf8");
-console.log(`✅ catalog.json assemblé : ${catalog.courses.length} parcours, ${lessons} leçons, ${catalog.badges.length} badges`);
+console.log(`✅ catalog.json assemblé : ${catalog.courses.length} parcours, ${lessons} leçons, ${catalog.badges.length} badges, ${Object.keys(catalog.chapterVideos ?? {}).length} chapitres vidéo FR`);
