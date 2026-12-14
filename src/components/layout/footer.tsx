@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 
 const COLS = [
   {
@@ -42,20 +41,9 @@ export function Footer() {
         <div>
           {/* Logo responsive : version claire en mode clair, version sombre en mode sombre */}
           <span className="inline-flex items-center">
-            <Image
-              src="/images/logo-light.png"
-              alt="NERUVO"
-              width={128}
-              height={(128 * 152) / 512}
-              className="block dark:hidden"
-            />
-            <Image
-              src="/images/logo-dark.png"
-              alt="NERUVO"
-              width={128}
-              height={(128 * 152) / 512}
-              className="hidden dark:block"
-            />
+            {/* eslint-disable @next/next/no-img-element */}
+            <img src="/images/logo-light.png" alt="NERUVO" width={128} height={33} className="block dark:hidden" />
+            <img src="/images/logo-dark.png" alt="NERUVO" width={128} height={33} className="hidden dark:block" />
           </span>
           <p className="mt-4 max-w-xs text-sm leading-6">
             Apprends à coder par la pratique, guidé par un Mentor IA qui ne donne jamais la solution.
