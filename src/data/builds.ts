@@ -88,6 +88,100 @@ export const BUILDS: BuildProject[] = [
     ],
     xp: 50,
   },
+  {
+    slug: "calculatrice-js",
+    title: "Calculatrice JavaScript",
+    language: "JavaScript",
+    execEngine: "js",
+    difficulty: "Débutant",
+    description: "Une calculatrice console en JavaScript : fonctions fléchées addition, soustraction, multiplication et division testées avec console.log.",
+    instructionsMarkdown:
+      "## Mission : calculatrice console\n\nÉcris quatre fonctions fléchées — `addition`, `soustraction`, `multiplication`, `division` — chacune prenant `(a, b)` et **retournant** le résultat.\n\n1. `const addition = (a, b) => a + b;` (même modèle pour les autres).\n2. `division` doit éviter la division par zéro : si `b === 0`, retourne la chaîne `\"Division par zero\"`.\n3. Affiche chaque résultat avec `console.log`, par exemple `console.log(addition(8, 3))`.\n\n> Le moteur exécute le code et affiche la console directement.",
+    guide: {
+      spec:
+        "**Contexte :** les terminaux de paiement et les calculatrices de budget reposent sur quatre opérations fiables. Tu codes le moteur arithmétique d'une future app de finances personnelles.\n\n**Objectif :** quatre fonctions pures, testées par des appels directs affichés en console.\n\n**Livrables :**\n- quatre fonctions fléchées `(a, b) => résultat` ;\n- une garde anti-division par zéro ;\n- au moins un `console.log` par opération.",
+      steps: [
+        "Déclarer `addition` et `soustraction` avec la syntaxe fléchée et le return implicite.",
+        "Déclarer `multiplication` sur le même modèle.",
+        "Déclarer `division` avec un ternaire : `b === 0 ? \"Division par zero\" : a / b`.",
+        "Afficher les quatre résultats avec `console.log(addition(8, 3))` etc.",
+        "Tester le cas limite avec `console.log(division(5, 0))`.",
+      ],
+      architecture:
+        "```\nmain.js\n├── const addition     = (a, b) => a + b\n├── const soustraction = (a, b) => a - b\n├── const multiplication = (a, b) => a * b\n├── const division    = (a, b) => b === 0 ? \"Division par zero\" : a / b\n└── console.log de chaque test\n```",
+      rubric: [
+        "Les quatre fonctions utilisent la syntaxe fléchée (5 pts)",
+        "division(5, 0) renvoie « Division par zero » sans planter (4 pts)",
+        "Chaque opération est appelée et affichée avec console.log (4 pts)",
+        "Les résultats affichés sont arithmétiquement justes (3 pts)",
+      ],
+    },
+    video: { id: "Ew7KG2j8eII", author: "From Scratch", title: "Apprendre JavaScript de A à Z — Les bases (1/6)" },
+    starterCode: "// 1. addition\n// 2. soustraction\n// 3. multiplication\n// 4. division (b === 0 → \"Division par zero\")\n// 5. console.log de chaque résultat\n",
+    solutionCode:
+      "const addition = (a, b) => a + b;\nconst soustraction = (a, b) => a - b;\nconst multiplication = (a, b) => a * b;\nconst division = (a, b) => (b === 0 ? \"Division par zero\" : a / b);\n\nconsole.log(addition(8, 3));\nconsole.log(soustraction(8, 3));\nconsole.log(multiplication(8, 3));\nconsole.log(division(8, 3));\nconsole.log(division(5, 0));\n",
+    validationRules: {
+      patterns: [
+        "const\\s+addition\\s*=\\s*\\(\\s*a\\s*,\\s*b\\s*\\)\\s*=>",
+        "const\\s+soustraction\\s*=\\s*\\(\\s*a\\s*,\\s*b\\s*\\)\\s*=>",
+        "const\\s+multiplication\\s*=\\s*\\(\\s*a\\s*,\\s*b\\s*\\)\\s*=>",
+        "const\\s+division\\s*=\\s*\\(\\s*a\\s*,\\s*b\\s*\\)\\s*=>",
+        "b\\s*===?\\s*0",
+        "console\\.log\\s*\\(",
+      ],
+      minLen: 80,
+      checks: ["Les 4 fonctions fléchées existent (addition, soustraction, multiplication, division)", "division protège contre b === 0", "Les résultats sont affichés avec console.log()"],
+    },
+    hints: [
+      "Modèle unique : const nom = (a, b) => expression — le return est implicite.",
+      "Pour division, l'opérateur ternaire est idéal : b === 0 ? \"Division par zero\" : a / b.",
+      "Ajoute au moins un console.log par fonction pour valider le dernier critère.",
+    ],
+    xp: 50,
+  },
+  {
+    slug: "analyse-ventes-sql",
+    title: "Analyse de ventes SQL",
+    language: "SQL",
+    execEngine: "sql",
+    difficulty: "Intermédiaire",
+    description: "Trois requêtes d'analyse sur la base movies (SQLite navigateur) : filtrage, tri et agrégation avec COUNT et GROUP BY.",
+    instructionsMarkdown:
+      "## Mission : analyste de données\n\nSur la base `movies` (table avec `title`, `year`, `genre`, `rating`), écris **une seule requête** répondant au cahier :\n\n1. Sélectionne `genre` et le nombre de films par genre.\n2. Compte avec `COUNT(*)` sous le nom `total` (alias avec `AS`).\n3. Regroupe avec `GROUP BY genre` et trie par total décroissant.\n\n> Le résultat doit afficher les colonnes `genre` et `total`.",
+    guide: {
+      spec:
+        "**Contexte :** un distributeur de cinéma veut savoir quels genres remplissent le plus de salles. Tu livres le rapport SQL de première intention.\n\n**Objectif :** une requête agrégée lisible, prête à être branchée sur un graphique.\n\n**Livrables :**\n- colonnes exactes `genre` et `total` ;\n- comptage par genre avec alias ;\n- classement du plus populaire au moins populaire.",
+      steps: [
+        "Écrire la clause SELECT : `genre` puis `COUNT(*) AS total`.",
+        "Cibler la table avec `FROM movies`.",
+        "Regrouper les lignes par genre avec `GROUP BY genre`.",
+        "Trier le classement avec `ORDER BY total DESC`.",
+        "Exécuter et vérifier la forme des colonnes et de l'ordre.",
+      ],
+      architecture:
+        "```\nSELECT  colonnes demandées (genre + comptage)\nFROM    table source (movies)\nGROUP BY regroupement par genre\nORDER BY tri décroissant sur total\n```",
+      rubric: [
+        "COUNT(*) est présent avec l'alias AS total (4 pts)",
+        "GROUP BY genre produit un total par genre (4 pts)",
+        "ORDER BY total DESC classe correctement (4 pts)",
+        "Les colonnes affichées sont exactement genre et total (4 pts)",
+      ],
+    },
+    video: { id: "XyjeWTU3gGg", author: "Yannick Sayer", title: "Tutoriel français SQL - MySQL et requêtes simples sur une table" },
+    starterCode: "-- SELECT genre, COUNT(*) AS total\n-- FROM movies\n-- GROUP BY … ORDER BY …\n",
+    solutionCode:
+      "SELECT genre, COUNT(*) AS total\nFROM movies\nGROUP BY genre\nORDER BY total DESC;\n",
+    validationRules: {
+      patterns: ["SELECT\\s+genre\\s*,\\s*COUNT\\s*\\(\\s*\\*\\s*\\)", "AS\\s+total", "GROUP\\s+BY\\s+genre", "ORDER\\s+BY\\s+total\\s+DESC"],
+      checks: ["COUNT(*) est sélectionné avec genre", "L'alias AS total est utilisé", "GROUP BY genre regroupe les lignes", "ORDER BY total DESC trie le classement"],
+    },
+    hints: [
+      "COUNT(*) compte toutes les lignes de chaque groupe — place-le juste après genre dans le SELECT.",
+      "GROUP BY genre doit venir après FROM movies, et ORDER BY tout à la fin.",
+      "L'alias s'écrit COUNT(*) AS total — c'est lui qu'on trie ensuite.",
+    ],
+    xp: 50,
+  },
 ];
 
 export const BUILD_BY_SLUG: Record<string, BuildProject> = Object.fromEntries(BUILDS.map(b => [b.slug, b]));
