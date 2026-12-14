@@ -77,7 +77,7 @@ export const PRACTICE_EXERCISES: PracticeExercise[] = [
     prompt: "Déclare une constante pseudo puis affiche `Salut, ${pseudo} !` avec console.log et un template literal.",
     detail: "Un template literal s'écrit avec des backticks `…` et interpole ${pseudo}.",
     starter: "// const pseudo = … puis console.log(`Salut, ${pseudo} !`)\n",
-    patterns: ["const\\s+pseudo\\s*=", "console\\.log\\s*\\(", "`[^`]*\\$\\{\\s*prenom\\s*\\}[^`]*`"],
+    patterns: ["const\\s+pseudo\\s*=", "console\\.log\\s*\\(", "`[^`]*\\$\\{\\s*pseudo\\s*\\}[^`]*`"],
     checks: ["const pseudo est déclaré", "console.log() est utilisé", "Un template literal avec ${pseudo} est utilisé"],
     xp: 5,
   },
