@@ -19,6 +19,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: build ? `Projet : ${build.title}` : "Projet" };
 }
 
+/** Compose le brief complet du projet (consigne + cahier des charges + étapes + architecture + grille). */
+function buildBriefMarkdown(build: NonNullable<(typeof BUILDS)[number]>): string {
+  const g = build.guide;
+  const steps = g.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
+  const rubric = g.rubric.map(r => `- ${r}`).join("\n");
+  return [
+    build.instructionsMarkdown,
+    "",
+    "## Cahier des charges",
+    g.spec,
+    "",
+    "## Étapes guidées",
+    steps,
+    "",
+    "## Architecture attendue",
+    "```text",
+    g.architecture.replace(/```[a-z]*\n?/g, "").replace(/```$/g, "").trim(),
+    "```",
+    "",
+    "## Grille d'évaluation (auto-évaluation avant de valider)",
+    rubric,
+    "",
+    `## Tutoriel vidéo recommandé (français)`,
+    `« ${build.video.title} » — ${build.video.author} (vidéo intégrée dans la colonne de gauche via le catalogue).`,
+  ].join("\n");
+}
+
 export default async function BuildDetailPage({ params }: Props) {
   const { slug } = await params;
   const build = BUILD_BY_SLUG[slug];
@@ -37,7 +64,7 @@ export default async function BuildDetailPage({ params }: Props) {
     language: build.language,
     difficulty: build.difficulty,
     description: build.description,
-    instructionsMarkdown: build.instructionsMarkdown,
+    instructionsMarkdown: buildBriefMarkdown(build),
     starterCode: build.starterCode,
     solutionCode: build.solutionCode,
     validationRules: build.validationRules,
