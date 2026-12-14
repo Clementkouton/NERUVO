@@ -15,9 +15,14 @@ import { cn } from "@/lib/utils";
 interface Props {
   /** Défis déjà récompensés ( BonusCompletion kind="practice" ). */
   doneSlugs: string[];
+  /** Sous-ensemble d'exercices à afficher (ex. un pack /practice/packs).
+   *  Absent → catalogue complet avec filtres par langage. */
+  exercises?: PracticeExercise[];
+  /** Masquer les filtres par langage (mode pack). */
+  showFilter?: boolean;
 }
 
-export function PracticeBoard({ doneSlugs }: Props) {
+export function PracticeBoard({ doneSlugs, exercises, showFilter = true }: Props) {
   const [filter, setFilter] = useState<PracticeLanguage | "Tous">("Tous");
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -27,9 +32,10 @@ export function PracticeBoard({ doneSlugs }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
+  const source = exercises ?? PRACTICE_EXERCISES;
   const filtered = useMemo(
-    () => (filter === "Tous" ? PRACTICE_EXERCISES : PRACTICE_EXERCISES.filter(e => e.language === filter)),
-    [filter]
+    () => (filter === "Tous" ? source : source.filter(e => e.language === filter)),
+    [filter, source]
   );
 
   function openExercise(ex: PracticeExercise) {
@@ -73,6 +79,7 @@ export function PracticeBoard({ doneSlugs }: Props) {
   return (
     <div>
       {/* Filtres par langage */}
+      {showFilter && (
       <div className="flex flex-wrap gap-2">
         {(["Tous", ...PRACTICE_LANGUAGES] as const).map(lang => (
           <button
@@ -89,6 +96,7 @@ export function PracticeBoard({ doneSlugs }: Props) {
           </button>
         ))}
       </div>
+      )}
 
       {flash && (
         <p className="mt-4 rounded-xl border-2 border-semantic-success bg-green-50 px-4 py-2.5 text-sm font-bold text-semantic-success dark:bg-green-950/50">

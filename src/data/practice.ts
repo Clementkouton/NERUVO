@@ -77,7 +77,7 @@ export const PRACTICE_EXERCISES: PracticeExercise[] = [
     prompt: "Déclare une constante pseudo puis affiche `Salut, ${pseudo} !` avec console.log et un template literal.",
     detail: "Un template literal s'écrit avec des backticks `…` et interpole ${pseudo}.",
     starter: "// const pseudo = … puis console.log(`Salut, ${pseudo} !`)\n",
-    patterns: ["const\\s+pseudo\\s*=", "console\\.log\\s*\\(", "`[^`]*\\$\\{\\s*pseudo\\s*\\}[^`]*`"],
+    patterns: ["const\\s+pseudo\\s*=", "console\\.log\\s*\\(", "`[^`]*\\$\\{\\s*prenom\\s*\\}[^`]*`"],
     checks: ["const pseudo est déclaré", "console.log() est utilisé", "Un template literal avec ${pseudo} est utilisé"],
     xp: 5,
   },
@@ -158,6 +158,139 @@ export const PRACTICE_EXERCISES: PracticeExercise[] = [
     checks: ["Une balise <img> avec src existe", "Un attribut alt descriptif (3+ caractères) est présent", "La balise est bien formée"],
     xp: 5,
   },
+  /* — Défis des packs d'entraînement (/practice/packs) — */
+  {
+    slug: "py-assign-types",
+    title: "Deux variables, un affichage",
+    language: "Python",
+    prompt: "Crée les variables prenom (chaîne) et age (nombre) puis affiche-les avec une f-string.",
+    detail: "prenom = \"Awa\" puis age = 21, et print(f\"{prenom} a {age} ans\").",
+    starter: "# Crée prenom et age, puis affiche-les avec une f-string\n",
+    patterns: ["prenom\\s*=\\s*[\"']", "age\\s*=\\s*\\d", "print\\s*\\(\\s*f[\"']", "\\{\\s*prenom\\s*\\}", "\\{\\s*age\\s*\\}"],
+    checks: ["prenom est une chaîne définie", "age est un nombre défini", "Une f-string avec print() est utilisée", "{prenom} est interpolé", "{age} est interpolé"],
+    xp: 5,
+  },
+  {
+    slug: "py-if-else",
+    title: "Majeur ou mineur",
+    language: "Python",
+    prompt: "Avec age défini, écris un if qui affiche « Majeur » si age >= 18, sinon « Mineur » (else).",
+    detail: "Un bloc if/else : if age >= 18: … else: … — attention aux deux-points et à l'indentation.",
+    starter: 'age = 21\n# if age >= 18 → "Majeur", sinon → "Mineur"\n',
+    patterns: ["if\\s+age\\s*>=\\s*18\\s*:", "else\\s*:", "print\\s*\\(", "Majeur", "Mineur"],
+    checks: ["if age >= 18: est écrit avec deux-points", "Un bloc else: existe", "print() est utilisé dans les deux branches", "La branche if affiche « Majeur »", "La branche else affiche « Mineur »"],
+    xp: 5,
+  },
+  {
+    slug: "js-let-const",
+    title: "const et let",
+    language: "JavaScript",
+    prompt: "Déclare const pays = \"Sénégal\" et let compteur = 0, puis incrémente compteur de 1.",
+    detail: "const pour une valeur fixe, let pour une valeur modifiable. compteur += 1 ou compteur++.",
+    starter: '// const pays, let compteur = 0, puis +1\n',
+    patterns: ["const\\s+pays\\s*=\\s*[\"']", "let\\s+compteur\\s*=\\s*0", "compteur\\s*(\\+=\\s*1|\\+\\+)"],
+    checks: ["const pays est déclarée avec une chaîne", "let compteur vaut 0", "compteur est incrémenté de 1"],
+    xp: 5,
+  },
+  {
+    slug: "py-while-loop",
+    title: "Boucle while",
+    language: "Python",
+    prompt: "Avec compteur = 0, écris une boucle while qui affiche les nombres de 0 à 4 en incrémentant compteur.",
+    detail: "while compteur < 5: print(compteur) puis compteur += 1 — sans incrément, boucle infinie !",
+    starter: "compteur = 0\n# affiche 0 à 4 avec while\n",
+    patterns: ["while\\s+compteur\\s*<\\s*5\\s*:", "print\\s*\\(", "compteur\\s*(\\+=\\s*1|\\+=\\s*1|\\+\\+)"],
+    checks: ["while compteur < 5: est écrit", "print() affiche la valeur", "compteur est incrémenté (+1)"],
+    xp: 5,
+  },
+  {
+    slug: "py-nested-loop",
+    title: "Boucles imbriquées 3×3",
+    language: "Python",
+    prompt: "Écris deux boucles for imbriquées sur range(3) qui affichent les 9 combinaisons ligne/colonne.",
+    detail: "for i in range(3): for j in range(3): print(i, j) — 3 × 3 = 9 affichages.",
+    starter: "# boucle for dans une boucle for, range(3)\n",
+    patterns: ["for\\s+\\w+\\s+in\\s+range\\s*\\(\\s*3\\s*\\)", "for\\s+\\w+\\s+in\\s+range\\s*\\(\\s*3\\s*\\)", "print\\s*\\("],
+    checks: ["Une première boucle for range(3) existe", "Une seconde boucle for range(3) est imbriquée", "print() affiche la combinaison"],
+    xp: 5,
+  },
+  {
+    slug: "js-for-of",
+    title: "Boucle for…of",
+    language: "JavaScript",
+    prompt: "Avec le tableau fruits fourni, utilise une boucle for (const fruit of fruits) pour afficher chaque fruit.",
+    detail: "for (const fruit of fruits) { console.log(fruit); } — for…of parcourt les valeurs.",
+    starter: 'const fruits = ["mangue", "banane", "papaye"];\n// affiche chaque fruit avec for…of\n',
+    patterns: ["for\\s*\\(\\s*const\\s+\\w+\\s+of\\s+fruits\\s*\\)", "console\\.log\\s*\\("],
+    checks: ["for (const … of fruits) est écrit", "console.log() affiche chaque fruit"],
+    xp: 5,
+  },
+  {
+    slug: "js-add-function",
+    title: "Fonction ajouter(a, b)",
+    language: "JavaScript",
+    prompt: "Déclare function ajouter(a, b) qui retourne a + b, puis appelle-la avec ajouter(2, 3).",
+    detail: "function ajouter(a, b) { return a + b; } puis console.log(ajouter(2, 3)) → 5.",
+    starter: "// function ajouter(a, b) → a + b, puis appel ajouter(2, 3)\n",
+    patterns: ["function\\s+ajouter\\s*\\(\\s*a\\s*,\\s*b\\s*\\)", "return\\s+a\\s*\\+\\s*b", "ajouter\\s*\\(\\s*2\\s*,\\s*3\\s*\\)"],
+    checks: ["La fonction ajouter(a, b) est déclarée", "Elle retourne a + b", "Elle est appelée avec ajouter(2, 3)"],
+    xp: 5,
+  },
+  {
+    slug: "py-default-args",
+    title: "Paramètre par défaut",
+    language: "Python",
+    prompt: "Définis saluer(nom, message=\"Bonjour\") qui retourne « message + ' ' + nom », puis appelle-la une fois sans message.",
+    detail: "def saluer(nom, message=\"Bonjour\"): return f\"{message} {nom}\" — l'appel saluer(\"Awa\") utilise le défaut.",
+    starter: "# def saluer(nom, message=\"Bonjour\") → retourne la salutation\n",
+    patterns: ["def\\s+saluer\\s*\\(\\s*nom\\s*,\\s*message\\s*=\\s*[\"']Bonjour[\"']\\s*\\)", "return\\s+", "saluer\\s*\\(\\s*[\"'][^\"']+[\"']\\s*\\)"],
+    checks: ["saluer(nom, message=\"Bonjour\") est définie", "Un return renvoie la salutation", "Un appel sans message (ex. saluer(\"Awa\")) existe"],
+    xp: 5,
+  },
+  {
+    slug: "py-list-sum",
+    title: "Somme d'une liste",
+    language: "Python",
+    prompt: "Crée notes = [12, 15, 9, 18] puis affiche la somme (avec sum() ou une boucle for).",
+    detail: "sum(notes) → 54, ou total = 0 puis for n in notes: total += n.",
+    starter: "notes = [12, 15, 9, 18]\n# affiche la somme des notes\n",
+    patterns: ["notes\\s*=\\s*\\[", "(sum\\s*\\(\\s*notes\\s*\\)|for\\s+\\w+\\s+in\\s+notes)", "print\\s*\\("],
+    checks: ["La liste notes est créée", "sum(notes) ou une boucle for calcule la somme", "print() affiche le résultat"],
+    xp: 5,
+  },
+  {
+    slug: "js-array-filter",
+    title: "Filter les notes ≥ 10",
+    language: "JavaScript",
+    prompt: "Avec notes = [8, 12, 15, 5, 17], crée reussies avec .filter() qui garde les notes >= 10, puis affiche-la.",
+    detail: "notes.filter(n => n >= 10) retourne [12, 15, 17] — le prédicat garde les éléments vrais.",
+    starter: "const notes = [8, 12, 15, 5, 17];\n// const reussies = … puis console.log(reussies)\n",
+    patterns: ["\\.filter\\s*\\(", ">=\\s*10", "console\\.log\\s*\\("],
+    checks: [".filter() est appelé sur notes", "Le seuil >= 10 est appliqué", "console.log() affiche le résultat"],
+    xp: 5,
+  },
+  {
+    slug: "js-array-reduce",
+    title: "Reduce : total du panier",
+    language: "JavaScript",
+    prompt: "Avec prix = [1200, 500, 300], calcule total avec .reduce() qui additionne tout à partir de 0, puis affiche-le.",
+    detail: "prix.reduce((somme, p) => somme + p, 0) → 2000 — l'accumulateur démarre à 0.",
+    starter: "const prix = [1200, 500, 300];\n// const total = prix.reduce(…)\n",
+    patterns: ["\\.reduce\\s*\\(", "=>\\s*\\w+\\s*\\+\\s*\\w+", ",\\s*0\\s*\\)", "console\\.log\\s*\\("],
+    checks: [".reduce() est utilisé", "L'accumulateur additionne l'élément courant", "La valeur initiale 0 est fournie", "console.log() affiche le total"],
+    xp: 5,
+  },
+  {
+    slug: "py-list-index",
+    title: "Premier et dernier",
+    language: "Python",
+    prompt: "Avec fruits = [\"mangue\", \"banane\", \"papaye\"], stocke premier = fruits[0] et dernier = fruits[-1], puis affiche-les.",
+    detail: "L'index 0 est le premier élément, -1 le dernier — l'indexation négative est spécifique à Python.",
+    starter: 'fruits = ["mangue", "banane", "papaye"]\n# premier = fruits[0], dernier = fruits[-1]\n',
+    patterns: ["premier\\s*=\\s*fruits\\s*\\[\\s*0\\s*\\]", "dernier\\s*=\\s*fruits\\s*\\[\\s*-1\\s*\\]", "print\\s*\\("],
+    checks: ["premier = fruits[0] est écrit", "dernier = fruits[-1] est écrit", "print() affiche les deux valeurs"],
+    xp: 5,
+  },
 ];
 
 export const PRACTICE_LANGUAGES: PracticeLanguage[] = ["Python", "JavaScript", "SQL", "HTML/CSS"];
@@ -165,3 +298,59 @@ export const PRACTICE_LANGUAGES: PracticeLanguage[] = ["Python", "JavaScript", "
 export const PRACTICE_BY_SLUG: Record<string, PracticeExercise> = Object.fromEntries(
   PRACTICE_EXERCISES.map(e => [e.slug, e])
 );
+
+/* ============================================================
+// Packs d'Entraînement (/practice/packs) — séries thématiques
+// composées des défis du catalogue (mêmes règles : +5 XP bonus,
+// récompense unique par défi, validation côté serveur).
+// ============================================================ */
+export interface PracticePack {
+  slug: string;
+  title: string;
+  description: string;
+  iconName: string;
+  /** Slugs des défis du pack, dans l'ordre recommandé. */
+  exerciseSlugs: string[];
+}
+
+export const PRACTICE_PACKS: PracticePack[] = [
+  {
+    slug: "variables",
+    title: "Variables",
+    description: "Créer, nommer, afficher et comparer des valeurs : la base absolue de tout programme.",
+    iconName: "variable",
+    exerciseSlugs: ["py-print-variable", "py-f-string", "py-assign-types", "py-if-else", "js-let-const"],
+  },
+  {
+    slug: "boucles",
+    title: "Boucles",
+    description: "for, while, imbriquées et for…of : répéter sans se répéter.",
+    iconName: "repeat",
+    exerciseSlugs: ["py-for-loop", "py-while-loop", "py-nested-loop", "js-for-of"],
+  },
+  {
+    slug: "fonctions",
+    title: "Fonctions",
+    description: "Paramètres, return, valeurs par défaut et arrow functions : écrire du code réutilisable.",
+    iconName: "function",
+    exerciseSlugs: ["py-def-function", "js-add-function", "py-default-args", "js-arrow-sum"],
+  },
+  {
+    slug: "tableaux",
+    title: "Tableaux",
+    description: "Indexation, somme, map, filter et reduce : manipuler des collections de données.",
+    iconName: "table",
+    exerciseSlugs: ["py-list-index", "py-list-sum", "js-array-map", "js-array-filter", "js-array-reduce"],
+  },
+];
+
+export const PRACTICE_PACK_BY_SLUG: Record<string, PracticePack> = Object.fromEntries(
+  PRACTICE_PACKS.map(p => [p.slug, p])
+);
+
+/** Exercices d'un pack, résolus depuis le catalogue. */
+export function packExercises(pack: PracticePack): PracticeExercise[] {
+  return pack.exerciseSlugs
+    .map(slug => PRACTICE_BY_SLUG[slug])
+    .filter((e): e is PracticeExercise => Boolean(e));
+}
