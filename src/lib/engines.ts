@@ -147,6 +147,80 @@ export function countInputs(code: string): number {
   return ((code || "").match(/input\s*\(/g) ?? []).length;
 }
 
+/* — Préchargement du moteur Python avec indicateur de statut réel —
+   Rend « Moteur Python prêt » observable dans l'UI : le Worker charge
+   Pyodide dès le montage de la leçon (code warm-up « pass »). */
+export async function preloadPython(onStatus?: (status: string) => void): Promise<boolean> {
+  onStatus?.("Téléchargement du moteur Python (WebAssembly)…");
+  const warm = await new Promise<boolean>(resolve => {
+    try {
+      if (!_pyWorker) _pyWorker = _newPyWorker();
+      const id = ++_pyId;
+      const timer = setTimeout(() => resolve(false), 90_000);
+      _pyWorker._pending!.set(id, data => {
+        clearTimeout(timer);
+        resolve(Boolean(data.ok));
+      });
+      _pyWorker.postMessage({ id, code: "pass", inputs: [] });
+    } catch {
+      resolve(false);
+    }
+  });
+  if (warm) {
+    onStatus?.("Moteur Python prêt");
+    return true;
+  }
+  // Repli : chargement sur le thread principal (Worker indisponible)
+  try {
+    await _pyRunMain("pass", []);
+    onStatus?.("Moteur Python prêt");
+    return true;
+  } catch {
+    onStatus?.("Moteur Python indisponible (hors-ligne ?)");
+    return false;
+  }
+}
+
+/* — Traceback Python traduit et formaté (numéro de ligne + explication FR) — */
+const PY_ERROR_FR: Record<string, string> = {
+  NameError: "Nom inconnu : une variable ou une fonction est utilisée avant d'être définie (ou mal orthographiée).",
+  SyntaxError: "Erreur de syntaxe : le code ne respecte pas la grammaire Python (deux-points oubliés, parenthèse ou guillemet non fermé ?).",
+  IndentationError: "Erreur d'indentation : Python compte les espaces — aligne chaque bloc avec 4 espaces par niveau.",
+  TabError: "Tabulation et espaces mélangés : utilise uniquement des espaces (4 par niveau d'indentation).",
+  TypeError: "Types incompatibles : tu mélanges des types (ex : texte + nombre). Convertis avec str(), int() ou float().",
+  ValueError: "Valeur invalide : le type est bon mais la valeur ne l'est pas (ex : int(\"abc\")).",
+  IndexError: "Index hors limites : la liste est plus courte que l'index demandé — rappel, elle démarre à 0.",
+  KeyError: "Clé absente : le dictionnaire ne contient pas cette clé — vérifie son orthographe exacte.",
+  ZeroDivisionError: "Division par zéro : protège la division avec un if avant de diviser.",
+  AttributeError: "Attribut inexistant : cette méthode ou propriété n'existe pas sur cet objet (vérifie le type réel).",
+  ImportError: "Import impossible : vérifie l'orthographe exacte du module importé.",
+  ModuleNotFoundError: "Module introuvable : ce module n'existe pas (ou n'est pas chargé dans le moteur) — vérifie le nom.",
+  FileNotFoundError: "Fichier introuvable : le chemin est incorrect ou le fichier n'a pas été créé.",
+};
+
+export function formatPythonTraceback(error: string, code: string): string[] {
+  const raw = String(error).split("\n").map(l => l.trimEnd()).filter(Boolean);
+  const out: string[] = [];
+  if (/Traceback/i.test(error)) out.push("Traceback Python (dernier appel en dernier) :");
+  for (const line of raw) {
+    const file = line.match(/File\s+\"<[^>]*>\",\s*line\s+(\d+)/);
+    if (file) {
+      const n = parseInt(file[1], 10);
+      const src = code.split("\n")[n - 1];
+      out.push(`Ligne ${n} : ${src ? src.trim() : "(source indisponible)"}`);
+      continue;
+    }
+    const exc = line.match(/^([A-Za-z]*(?:Error|Exception))\b[:\s]*(.*)$/);
+    if (exc) {
+      out.push(`${exc[1]} : ${exc[2] || ""}`.trim());
+      if (PY_ERROR_FR[exc[1]]) out.push(`    → ${PY_ERROR_FR[exc[1]]}`);
+      continue;
+    }
+    if (!/Traceback|most recent call/i.test(line)) out.push(line);
+  }
+  return out.length ? out : [String(error)];
+}
+
 /* ==================== JS (iframe sandboxée) ==================== */
 export function runJs(code: string): Promise<RunResult> {
   return new Promise(resolve => {
@@ -219,6 +293,18 @@ export function runHtmlLive(htmlCode: string, domRules: DomRule[] = [], opts: Ht
     iframe.setAttribute("title", "aperçu");
     iframe.style.cssText = "width:100%;height:100%;border:none;background:#fff;flex:1;";
     const safeHtml = String(htmlCode).replace(/<\/script/gi, "<\\/script");
+    // Pont console : capte console.log/warn/error du code de l'élève dans
+    // l'aperçu en direct et les relaie à lesson-view (onglet « Console JS »).
+    const bridge =
+      "<scr" +
+      "ipt>" +
+      'function npfmt(v){ if (typeof v === "object" && v !== null) { try { return JSON.stringify(v); } catch(e) { return String(v); } } return String(v); }' +
+      'function npsend(level, args){ try { parent.postMessage({ neruvoPreviewConsole: true, level: level, text: Array.prototype.map.call(args, npfmt).join(" ") }, "*"); } catch(e) {} }' +
+      '["log","info","warn"].forEach(function(m){ console[m] = function(){ npsend("out", arguments); }; });' +
+      'console.error = function(){ npsend("err", arguments); };' +
+      'window.onerror = function(msg, src, line){ npsend("err", [msg + (line ? " — ligne " + line : "")]); return false; };' +
+      "</scr" +
+      "ipt>";
     const head = opts.p5
       ? `<meta charset="utf-8"><style>html,body{margin:0;padding:0;}</style><script src="https://cdn.jsdelivr.net/npm/p5@${P5_VER}/lib/p5.min.js"></` + "script>"
       : '<meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:18px;color:#101A3C;background:#FFFFFF;}</style>';
@@ -254,7 +340,7 @@ export function runHtmlLive(htmlCode: string, domRules: DomRule[] = [], opts: Ht
         "},150);});</scr" +
         "ipt>";
     }
-    iframe.srcdoc = `<!DOCTYPE html><html><head>${head}</head><body>${safeHtml}${checker}</body></html>`;
+    iframe.srcdoc = `<!DOCTYPE html><html><head>${head}</head><body>${bridge}${safeHtml}${checker}</body></html>`;
     document.body.appendChild(iframe);
     const iv = setTimeout(() => {
       window.removeEventListener("message", onMsg);
