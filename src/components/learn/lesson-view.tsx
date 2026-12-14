@@ -4,13 +4,21 @@
 // NERUVO — IDE 3 colonnes : consignes | éditeur + moteur | Mentor
 // Portage React du prototype : exécution 100 % navigateur,
 // validation automatique, indices progressifs, modale de victoire.
+// V3 « haute couture » :
+//  - indicateur de statut réel du moteur Python (préchargement)
+//  - Traceback Python traduit et formaté (ligne + explication FR)
+//  - résultats SQL en véritable tableau HTML
+//  - aperçu Web à double onglet (Aperçu visuel / Console JS) + plein écran
+//  - tutoriel vidéo français intégré (catalogue, jamais d'ID inventé)
+//  - contexte Mentor enrichi (code + sortie + erreur)
 // ============================================================
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
   IconPlayerPlay, IconCircleCheck, IconBulb, IconRotate, IconEye,
   IconArrowLeft, IconArrowRight, IconBolt, IconFlame, IconTrophy, IconX, IconAward, IconCrown,
+  IconBrandYoutube, IconMaximize, IconMinimize, IconTerminal2, IconAppWindow, IconLoader2,
 } from "@tabler/icons-react";
 import catalog from "@/data/catalog.json";
 import { Button } from "@/components/ui/button";
@@ -20,7 +28,8 @@ import { MentorChat } from "./mentor-chat";
 import type { LessonDTO } from "@/types/auth";
 import {
   runPython, runJs, runHtmlLive, runSql, makeShell, countInputs,
-  type DomResult, type ShellSim,
+  preloadPython, formatPythonTraceback,
+  type ConsoleLine, type DomResult, type ShellSim, type SqlResult,
 } from "@/lib/engines";
 import { validateRules, type CheckResult, type LessonValidationRules, type ValidationContext } from "@/lib/validate";
 import { levelProgress } from "@/lib/xp";
@@ -37,11 +46,18 @@ const SHELL_SEEDS: Record<string, { cwd?: string; files?: Record<string, string>
       "/home/awa/notes.txt": "La playlist du codeur :\n1. Bissap Sessions\n2. Sahel Beats",
       "/home/awa/vieux.txt": "(fichier obsolète)",
       "/home/awa/rapport.txt": "Rapport mensuel — v1",
-      "/home/awa/.tresor": "Bravo ! Tu as trouvé le trésor NERUVO 🎉 (+50 XP mérités)",
+      "/home/awa/.tresor": "Bravo ! Tu as trouvé le trésor NERUVO (+50 XP mérités)",
     },
     dirs: ["/home/awa/documents", "/home/awa/vide"],
   },
   git: { cwd: "/home/awa/neruvo-projet", files: {}, dirs: [] },
+};
+
+/** Vidéo française du catalogue (IDs réels vérifiés — jamais inventés). */
+interface VideoInfo { id: string; author: string; title: string; playlist?: boolean }
+const VIDEO_DB = catalog as unknown as {
+  videos?: Record<string, VideoInfo>;
+  chapterVideos?: Record<string, VideoInfo>;
 };
 
 interface VictoryData {
@@ -82,11 +98,49 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
   const [isCompleted, setIsCompleted] = useState(completed);
   const [victory, setVictory] = useState<VictoryData | null>(null);
   const [lastError, setLastError] = useState("");
+  const [lastStdout, setLastStdout] = useState("");
+  const [pyStatus, setPyStatus] = useState("");
+  const [lastSql, setLastSql] = useState<SqlResult | null>(null);
+  const [previewMode, setPreviewMode] = useState<"apercu" | "console">("apercu");
+  const [previewLines, setPreviewLines] = useState<ConsoleLine[]>([]);
+  const [previewFullscreen, setPreviewFullscreen] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<ShellSim | null>(null);
   const codeRef = useRef(code);
   codeRef.current = code;
-  const sqlDb = useMemo(() => catalog.sqlDb.movies as { name: string; schema: string[] }, []);
+
+  // — Base SQL : celle demandée par les règles (ex : « ecommerce ») sinon movies —
+  const SQL_DBS = catalog.sqlDb as unknown as Record<string, { name: string; schema: string[] }>;
+  const sqlDbName = (rules as { sqlDb?: string }).sqlDb ?? "movies";
+  const sqlDb = SQL_DBS[sqlDbName] ?? SQL_DBS.movies;
+
+  // — Vidéo française : par leçon, sinon par chapitre —
+  const video: VideoInfo | null =
+    VIDEO_DB.videos?.[lesson.slug] ??
+    VIDEO_DB.chapterVideos?.[`${lesson.courseSlug}/${lesson.chapterSlug}`] ??
+    null;
+
+  const isWebEngine = lesson.execEngine === "html" || lesson.execEngine === "css" || lesson.execEngine === "p5";
+
+  // Préchargement du moteur Python dès l'ouverture (statut réel observé)
+  useEffect(() => {
+    if (lesson.execEngine !== "python") return;
+    let alive = true;
+    void preloadPython(s => { if (alive) setPyStatus(s); });
+    return () => { alive = false; };
+  }, [lesson.execEngine]);
+
+  // Capture de la console de l'aperçu Web (console.log/error de l'iframe)
+  useEffect(() => {
+    function onMsg(e: MessageEvent) {
+      const d = e.data as { neruvoPreviewConsole?: boolean; level?: "out" | "err"; text?: string };
+      if (d && d.neruvoPreviewConsole && d.text != null) {
+        setPreviewLines(ls => [...ls, { level: d.level ?? "out", text: d.text as string }]);
+      }
+    }
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, []);
 
   function log(level: "out" | "err" | "sys", text: string) {
     setOutput(o => [...o, { level, text }]);
@@ -107,6 +161,10 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
     setChecks([]);
     setOutput([{ level: "sys", text: "Exécution en cours…" }]);
     setLastError("");
+    setLastStdout("");
+    setLastSql(null);
+    setPreviewLines([]);
+    setPreviewMode("apercu");
     const ctx: ValidationContext = {
       stdout: "",
       code,
@@ -121,18 +179,26 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
       switch (lesson.execEngine) {
         case "python": {
           const inputs = promptInputs(code);
-          log("sys", "Démarrage Pyodide (WebAssembly)…");
+          log("sys", pyStatus ? `Pyodide — ${pyStatus.toLowerCase()}` : "Démarrage Pyodide (WebAssembly)…");
           const res = await runPython(code, inputs);
           ctx.stdout = res.stdout;
+          setLastStdout(res.stdout);
           res.stdout.split("\n").filter(Boolean).forEach(l => log("out", l));
-          if (res.error) { log("err", res.error); setLastError(res.error); }
+          if (res.error) {
+            formatPythonTraceback(res.error, code).forEach(l => log("err", l));
+            setLastError(res.error);
+          }
           break;
         }
         case "js": {
           const res = await runJs(code);
           ctx.stdout = res.stdout;
+          setLastStdout(res.stdout);
           res.stdout.split("\n").filter(Boolean).forEach(l => log("out", l));
-          if (res.error) { log("err", res.error); setLastError(res.error); }
+          if (res.error) {
+            res.error.split("\n").filter(Boolean).forEach(l => log("err", l));
+            setLastError(res.error);
+          }
           break;
         }
         case "html":
@@ -145,10 +211,10 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
           const pv = previewRef.current;
           if (pv) {
             pv.innerHTML = "";
-            res.iframe.style.cssText = "width:100%;height:280px;border:2px solid #DCE2EC;border-radius:12px;background:#fff;";
+            res.iframe.style.cssText = "width:100%;height:100%;min-height:260px;border:none;background:#fff;";
             pv.appendChild(res.iframe);
           }
-          log("sys", "Aperçu généré ✓ (assertions DOM exécutées dans l'iframe)");
+          log("sys", "Aperçu généré (assertions DOM exécutées dans l'iframe, console capturée)");
           break;
         }
         case "sql": {
@@ -158,9 +224,8 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
           if (res.error) { log("err", res.error); setLastError(res.error); }
           else if (res.empty) log("sys", "Requête exécutée — aucun jeu de résultats (UPDATE/INSERT ?).");
           else {
-            log("out", (res.columns ?? []).join(" | "));
-            (res.rows ?? []).slice(0, 12).forEach(r => log("out", r.map(c => String(c)).join(" | ")));
-            log("sys", `${(res.rows ?? []).length} ligne(s) retournée(s)`);
+            setLastSql(res);
+            log("sys", `${(res.rows ?? []).length} ligne(s) retournée(s) — résultat affiché en tableau`);
           }
           break;
         }
@@ -276,6 +341,32 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
           <div className="md-body mt-4">
             <Markdown text={lesson.contentMarkdown} />
           </div>
+
+          {/* Tutoriel vidéo français intégré (lecteur responsive) */}
+          {video && (
+            <div className="mt-5">
+              <h3 className="mb-2 flex items-center gap-2 text-sm font-extrabold uppercase tracking-wide text-ink-muted">
+                <IconBrandYoutube size={16} className="text-accent" /> Tutoriel vidéo — en français
+              </h3>
+              <div className="overflow-hidden rounded-xl border-2 border-line-light dark:border-line-dark">
+                <div className="relative w-full" style={{ aspectRatio: "16 / 9" }}>
+                  <iframe
+                    src={video.playlist
+                      ? `https://www.youtube.com/embed/videoseries?list=${video.id}`
+                      : `https://www.youtube.com/embed/${video.id}`}
+                    title={video.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="absolute inset-0 h-full w-full"
+                  />
+                </div>
+                <p className="bg-surface-subtle px-3 py-2 text-[11px] font-semibold text-ink-muted dark:bg-surface-dark">
+                  « {video.title} » — {video.author}
+                </p>
+              </div>
+            </div>
+          )}
+
           {!!rules.checks?.length && (
             <>
               <h3 className="mt-6 mb-2 text-sm font-extrabold uppercase tracking-wide text-ink-muted">Critères de réussite</h3>
@@ -322,10 +413,35 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
         {/* Colonne 2 : éditeur + console */}
         <main className="flex min-h-0 min-w-0 flex-col bg-surface-dark overflow-x-hidden">
           <div className="flex items-center justify-between border-b-2 border-line-dark px-3 py-2">
-            <span className="rounded-lg bg-primary px-2.5 py-1 font-mono text-xs font-bold text-white">
-              {lesson.execEngine === "shell" || lesson.execEngine === "git" ? "terminal" : `main.${MONACO_LANG[lesson.execEngine] === "javascript" ? "js" : MONACO_LANG[lesson.execEngine] === "python" ? "py" : MONACO_LANG[lesson.execEngine] === "sql" ? "sql" : "txt"}`}
-            </span>
-            <span className="text-xs font-semibold text-ink-dark-muted">{engineLabel[lesson.execEngine] ?? lesson.execEngine}</span>
+            <div className="flex items-center gap-2">
+              <span className="rounded-lg bg-primary px-2.5 py-1 font-mono text-xs font-bold text-white">
+                {lesson.execEngine === "shell" || lesson.execEngine === "git" ? "terminal" : `main.${MONACO_LANG[lesson.execEngine] === "javascript" ? "js" : MONACO_LANG[lesson.execEngine] === "python" ? "py" : MONACO_LANG[lesson.execEngine] === "sql" ? "sql" : "txt"}`}
+              </span>
+              <span className="text-xs font-semibold text-ink-dark-muted">{engineLabel[lesson.execEngine] ?? lesson.execEngine}</span>
+            </div>
+            {/* Statut réel du moteur Python (préchargement WebAssembly) */}
+            {lesson.execEngine === "python" && pyStatus && (
+              <span
+                className={cn(
+                  "flex items-center gap-1.5 rounded-lg border-2 px-2 py-1 text-[11px] font-bold",
+                  pyStatus.includes("prêt")
+                    ? "border-semantic-success/50 text-semantic-success"
+                    : pyStatus.includes("indisponible")
+                      ? "border-semantic-error/50 text-semantic-error"
+                      : "border-line-dark text-ink-dark-muted"
+                )}
+                role="status"
+              >
+                {pyStatus.includes("prêt") ? (
+                  <IconCircleCheck size={13} />
+                ) : pyStatus.includes("indisponible") ? (
+                  <IconX size={13} />
+                ) : (
+                  <IconLoader2 size={13} className="animate-spin" />
+                )}
+                {pyStatus}
+              </span>
+            )}
           </div>
           <div className="min-h-0 flex-1">
             <CodeEditor value={code} language={MONACO_LANG[lesson.execEngine] ?? "plaintext"} onChange={setCode} dark />
@@ -337,20 +453,106 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
             <Button onClick={() => runEngine(true)} disabled={running} size="sm" variant="accent">
               <IconCircleCheck size={15} /> {running ? "Vérification…" : "Vérifier & Valider"}
             </Button>
-            <Button onClick={() => { setCode(lesson.starterCode); setChecks([]); shellRef.current = null; }} size="sm" variant="ghost" className="border-slate-400 text-slate-300 hover:bg-slate-800 dark:border-line-dark dark:text-slate-300">
+            <Button onClick={() => { setCode(lesson.starterCode); setChecks([]); setLastSql(null); setPreviewLines([]); shellRef.current = null; }} size="sm" variant="ghost" className="border-slate-400 text-slate-300 hover:bg-slate-800 dark:border-line-dark dark:text-slate-300">
               <IconRotate size={15} /> Réinitialiser
             </Button>
           </div>
+
+          {/* Aperçu Web à double onglet + plein écran (HTML/CSS/p5) */}
+          {isWebEngine && (
+            <div className={cn(
+              "flex shrink-0 flex-col border-t-2 border-line-dark bg-surface-dark",
+              previewFullscreen && "fixed inset-0 z-50 bg-surface-dark p-3"
+            )}>
+              <div className="flex items-center justify-between gap-2 px-1 pb-2">
+                <div className="flex rounded-xl border-2 border-line-dark bg-surface-dark-subtle p-1">
+                  {([["apercu", "Aperçu visuel", IconAppWindow], ["console", "Console JS", IconTerminal2]] as const).map(([mode, label, Ico]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setPreviewMode(mode)}
+                      className={cn(
+                        "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors",
+                        previewMode === mode ? "bg-accent text-primary" : "text-ink-dark-muted hover:text-ink-on-dark"
+                      )}
+                    >
+                      <Ico size={13} /> {label}
+                      {mode === "console" && previewLines.some(l => l.level === "err") && (
+                        <span className="h-2 w-2 rounded-full bg-semantic-error" aria-label="erreur dans la console" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewFullscreen(f => !f)}
+                  aria-label={previewFullscreen ? "Quitter le plein écran" : "Ouvrir l'aperçu en plein écran"}
+                  className="flex items-center gap-1.5 rounded-lg border-2 border-line-dark px-2.5 py-1.5 text-xs font-bold text-ink-dark-muted transition-colors hover:border-accent hover:text-accent"
+                >
+                  {previewFullscreen ? <IconMinimize size={13} /> : <IconMaximize size={13} />}
+                  {previewFullscreen ? "Réduire" : "Plein écran"}
+                </button>
+              </div>
+              {previewMode === "apercu" ? (
+                <div ref={previewRef} className={cn("min-h-[260px] flex-1 overflow-hidden rounded-xl border-2 border-line-dark bg-white", previewFullscreen ? "h-full" : "h-[260px]")} />
+              ) : (
+                <div className={cn("overflow-y-auto rounded-xl border-2 border-line-dark bg-surface-dark-subtle px-3 py-2 font-mono text-[12.5px] leading-6", previewFullscreen ? "h-full" : "h-[260px]")}>
+                  {previewLines.length === 0 ? (
+                    <p className="text-ink-dark-muted">» Console de l&apos;aperçu — les console.log de ton code apparaîtront ici.</p>
+                  ) : (
+                    previewLines.map((l, i) => (
+                      <p key={i} className={cn("whitespace-pre-wrap break-words", l.level === "err" ? "text-semantic-error" : "text-ink-on-dark")}>
+                        {l.level === "err" ? "✗ " : "  "}{l.text}
+                      </p>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Console / résultats */}
           <div className="h-56 shrink-0 overflow-y-auto border-t-2 border-line-dark bg-surface-dark-subtle px-3 py-2 font-mono text-[12.5px] leading-6">
             {output.map((l, i) => (
-              <p key={i} className={cn("whitespace-pre-wrap", l.level === "err" && "text-semantic-error", l.level === "sys" && "text-ink-dark-muted", l.level === "out" && "text-ink-on-dark")}>
+              <p key={i} className={cn("whitespace-pre-wrap break-words", l.level === "err" && "text-semantic-error", l.level === "sys" && "text-ink-dark-muted", l.level === "out" && "text-ink-on-dark")}>
                 {l.level === "err" ? "✗ " : l.level === "sys" ? "» " : "  "}
                 {l.text}
               </p>
             ))}
-            <div ref={previewRef} className="mt-2" />
+            {!isWebEngine && <div ref={previewRef} className="mt-2" />}
           </div>
+
+          {/* Résultats SQL en véritable tableau HTML */}
+          {lastSql && !lastSql.empty && (
+            <div className="max-h-52 shrink-0 overflow-auto border-t-2 border-line-dark bg-surface-light px-3 py-2.5 dark:bg-surface-dark">
+              <p className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-ink-muted">
+                Résultat de la requête — {(lastSql.rows ?? []).length} ligne(s)
+              </p>
+              <table className="w-full min-w-[320px] border-collapse font-mono text-[12.5px]">
+                <thead>
+                  <tr>
+                    {(lastSql.columns ?? []).map(col => (
+                      <th key={col} className="border-2 border-line-light bg-primary px-2.5 py-1.5 text-left font-bold text-white dark:border-line-dark dark:bg-accent dark:text-primary">
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(lastSql.rows ?? []).map((row, ri) => (
+                    <tr key={ri} className={ri % 2 === 0 ? "bg-surface-subtle dark:bg-surface-dark-subtle" : ""}>
+                      {row.map((cell, ci) => (
+                        <td key={ci} className="border-2 border-line-light px-2.5 py-1.5 text-ink-dark dark:border-line-dark dark:text-ink-on-dark">
+                          {String(cell)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
           {/* Résultats de validation */}
           {checks.length > 0 && (
             <div className="max-h-44 shrink-0 overflow-y-auto border-t-2 border-line-dark bg-surface-light px-3 py-2.5 dark:bg-surface-dark">
@@ -361,7 +563,7 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
                 </p>
               ))}
               {checks.every(c => c.ok) && (
-                <p className="mt-1.5 text-[13px] font-extrabold text-semantic-success">Bravo {userName} ! Exercice validé — XP ajoutés. 🎉</p>
+                <p className="mt-1.5 text-[13px] font-extrabold text-semantic-success">Bravo {userName} ! Exercice validé — XP ajoutés.</p>
               )}
             </div>
           )}
@@ -374,7 +576,7 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
             chapterSlug={lesson.chapterSlug}
             lessonSlug={lesson.slug}
             lastError={lastError}
-            getContext={() => ({ code: codeRef.current, error: lastError })}
+            getContext={() => ({ code: codeRef.current, error: lastError, output: lastStdout })}
           />
         </aside>
       </div>
@@ -416,7 +618,7 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
             )}
             {victory.certificateCode && (
               <div className="mt-4 rounded-xl border-2 border-semantic-success bg-semantic-success/10 p-3 text-sm font-bold text-semantic-success">
-                🏆 Parcours terminé ! Certificat {victory.certificateCode} émis — voir /certificates
+                Parcours terminé ! Certificat {victory.certificateCode} émis — voir /certificates
               </div>
             )}
             <ProgressBar pct={((victory.xp % 200) / 200) * 100} className="mt-5" />
