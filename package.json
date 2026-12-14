@@ -12,7 +12,8 @@
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "seed:courses": "tsx scripts/scrape-and-seed-courses.ts",
-    "postinstall": "prisma generate && node scripts/assemble-catalog.mjs"
+    "postinstall": "prisma generate",
+    "seed:community": "tsx scripts/seed-community.ts"
   },
   "prisma": {
     "seed": "tsx scripts/scrape-and-seed-courses.ts"
