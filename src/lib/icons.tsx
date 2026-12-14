@@ -64,4 +64,4 @@ export function CourseIcon({ name, size = 24, className }: { name: string; size?
   return <Icon size={size} stroke={1.8} className={className} />;
 }
 
-export { IconTrophy, IconPencil, IconFlame, IconBolt, IconAward, IconCrown, IconTarget, IconRocket, IconCertificate, IconSchool, IconStar, IconUsers, IconCircleCheck, IconLock, IconBulb, IconArrowRight, IconArrowLeft, IconPlayerPlay, IconCalendarEvent, IconShieldCheck, IconMessageCircle } from "@tabler/icons-react";
+export { IconTrophy, IconPencil, IconFlame, IconBolt, IconAward, IconCrown, IconTarget, IconRocket, IconCertificate, IconSchool, IconStar, IconUsers, IconCircleCheck, IconLock, IconBulb, IconArrowRight, IconArrowLeft, IconPlayerPlay, IconCalendarEvent, IconShieldCheck, IconMessageCircle, IconSparkles, IconCheck, IconBook2, IconClock, IconStack2, IconVideo, IconListCheck } from "@tabler/icons-react";
