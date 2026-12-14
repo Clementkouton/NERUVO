@@ -5,7 +5,7 @@
   "description": "NERUVO — Plateforme d'apprentissage gamifiée du code avec Mentor IA Groq (Next.js App Router, PostgreSQL + Prisma)",
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/assemble-catalog.mjs && next build",
+    "build": "node scripts/assemble-catalog.mjs && prisma db push --skip-generate && npm run seed:community && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",
