@@ -3,7 +3,6 @@
 // Appliquer avec : npx prisma db push
 // Audit v2 : ajout PasswordResetToken, MentorRequest,
 //            Lesson.isProOnly + Lesson.execEngine
-// Sprint UI : ajout BonusCompletion (XP défis /practice et projets /builds)
 // ============================================================
 
 generator client {
@@ -55,6 +54,12 @@ model User {
   resetTokens    PasswordResetToken[]
   mentorRequests MentorRequest[]
   bonusItems     BonusCompletion[]
+  communityPosts     CommunityPost[]
+  postLikes          PostLike[]
+  postComments       PostComment[]
+  showcaseProjects   ShowcaseProject[]
+  challengeSubs      ChallengeSubmission[]
+  niteDays           NiteDay[]
 }
 
 model Course {
@@ -226,4 +231,118 @@ model BonusCompletion {
 
   @@unique([userId, kind, refSlug])
   @@index([userId])
+}
+
+// ============================================================
+// Espace Communauté (mega-menu Codédex) — interactions réelles
+// connectées à PostgreSQL, semées par scripts/seed-community.ts
+// ============================================================
+
+// Fil communautaire : publication d'avancées + likes + commentaires
+model CommunityPost {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String   @default("")
+  body      String
+  createdAt DateTime @default(now())
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  likes     PostLike[]
+  comments  PostComment[]
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// Un like par utilisateur et par publication
+model PostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([postId])
+  @@index([userId])
+}
+
+model PostComment {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+
+  post CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([userId])
+}
+
+// Vitrine de projets : projets publiés par les élèves, avec aperçu
+// du code et bouton « Tester » (exécution sandbox navigateur).
+model ShowcaseProject {
+  id          String   @id @default(cuid())
+  userId      String?
+  authorName  String // nom affiché (les comptes démo du seed n'ont pas besoin d'être connectés)
+  title       String
+  summary     String
+  language    String // python | javascript | html | sql | …
+  code        String   @db.Text
+  sourceSlug  String? // slug du projet guidé /builds d'origine, si applicable
+  createdAt   DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+// Défi mensuel : une soumission par utilisateur et par mois
+// (clé "YYYY-MM"). La première soumission valide du mois crédite
+// les XP du défi + le badge exclusif.
+model ChallengeSubmission {
+  id        String   @id @default(cuid())
+  userId    String
+  monthKey  String // "2026-12"
+  repoUrl   String
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, monthKey])
+  @@index([monthKey])
+}
+
+// #30NitesOfCode : tracker 30 jours consécutifs. Une case par
+// jour calendaire maximum, validée via POST /api/community/nites.
+model NiteDay {
+  id          String   @id @default(cuid())
+  userId      String
+  dayIndex    Int // 1..30
+  completedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dayIndex])
+  @@index([userId])
+}
+
+// Blog & Guides : articles pédagogiques (markdown) rendus côté serveur.
+model BlogPost {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  excerpt     String
+  content     String   @db.Text
+  category    String // "Technique" | "Carrière" | "IA" | "Méthode"
+  readMinutes Int      @default(5)
+  authorName  String
+  publishedAt DateTime @default(now())
+
+  @@index([publishedAt])
 }
