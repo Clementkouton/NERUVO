@@ -10,7 +10,7 @@
   - Sombre : `#090D16` (Surface), `#111827` (Secondaire), `#1E293B` (Bordures nettes `1px`/`2px`)
 - **Direction Artistique (Finexy + Codédex) :**
   - Élimine tout look "template générique". Chaque carte doit avoir une hiérarchie typographique marquée (`Plus Jakarta Sans` pour les titres, `JetBrains Mono` pour les compteurs XP/code), des micro-interactions nettes (bordures qui passent en `#FFA500` au survol, ombres dures décalées `4px 4px 0px #0A1D56` sur les éléments gamifiés), et des badges de progression riches.
-  - Utilise **exclusivement** `@tabler/icons-react` pour toutes les icônes.
+  - Utilise **exclusivement** `@getpapillon/papicons` (Papicons) pour toutes les icônes de l'application NERUVO — **aucune autre bibliothèque d'icônes n'est autorisée** (Tabler, Lucide, HeroIcons… interdits). Passe par le hub unique `src/lib/icons.tsx` : il réexporte les icônes Papicons sous les noms `Icon*` de l'app et fournit les icônes/logos absents de Papicons (Python, SQL, React, trophée, flamme…) en SVG maison sur grille 24×24, traits épais, coins arrondis, couleur unie `#0A1D56` / `#FFA500` via `currentColor`. Props harmonisées : `size` (nombre), `color`, `className` — **jamais de prop `stroke`** (les icônes Papicons sont des tracés pleins).
 
 ## 2. ARCHITECTURE TECHNIQUE & BASE DE DONNÉES
 - **Stack :** Next.js App Router, TypeScript strict, Tailwind CSS, Prisma ORM.

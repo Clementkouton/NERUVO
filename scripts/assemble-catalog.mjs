@@ -1,11 +1,10 @@
 // ============================================================
 // NERUVO — Assemblage du catalogue pédagogique
-// Le catalogue complet est stocké en fragments valides dans
-// src/data/catalog-parts/ (lisibles et diffables). Ce script les
-// fusionne en src/data/catalog.json — exécuté automatiquement au
-// `npm install` (hook postinstall) et au build.
+// Le catalogue complet (110 Ko de JSON minifié) est stocké en 9
+// fragments valides dans src/data/catalog-parts/ (lisibles et
+// diffables). Ce script les fusionne en src/data/catalog.json —
+// exécuté automatiquement au `npm install` (hook postinstall).
 // Fragments de cours partageant un slug → fusion des chapitres.
-// V2 : transporte aussi les cartes vidéos FR (videos, chapterVideos).
 // ============================================================
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -53,4 +52,4 @@ const lessons = catalog.courses.reduce(
   0
 );
 writeFileSync(outFile, JSON.stringify(catalog, null, 2), "utf8");
-console.log(`✅ catalog.json assemblé : ${catalog.courses.length} parcours, ${lessons} leçons, ${catalog.badges.length} badges, ${Object.keys(catalog.chapterVideos ?? {}).length} chapitres vidéo FR`);
+console.log(`✅ catalog.json assemblé : ${catalog.courses.length} parcours, ${lessons} leçons, ${catalog.badges.length} badges`);

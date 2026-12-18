@@ -19,9 +19,9 @@
     "seed": "tsx scripts/scrape-and-seed-courses.ts"
   },
   "dependencies": {
+    "@getpapillon/papicons": "^0.2.4",
     "@monaco-editor/react": "^4.7.0",
     "@prisma/client": "^6.2.1",
-    "@tabler/icons-react": "^3.29.0",
     "bcryptjs": "^2.4.3",
     "cheerio": "^1.0.0",
     "groq-sdk": "^0.26.0",
