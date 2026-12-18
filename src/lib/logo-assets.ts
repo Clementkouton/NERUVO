@@ -21,6 +21,7 @@ function capSvg(fill: string, bg = "none"): string {
 /** Logo complet : cap + wordmark NERUVO. */
 function fullLogoSvg(textColor: string, dotColor: string, capColor: string, bg: string): string {
   const bgRect = bg === "none" ? "" : `<rect width="384" height="100" rx="0" fill="${bg}"/>`;
+  const cap = capSvg(capColor).replace('viewBox="0 0 128 128"', 'viewBox="0 0 128 128" x="0" y="-4" width="96" height="96"');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 100">${bgRect}<g transform="translate(2,2) scale(0.78)">${capSvg(capColor)}</g><text x="86" y="66" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="2" fill="${textColor}">NERUVO<tspan fill="${dotColor}">.</tspan></text></svg>`;
 }
 
