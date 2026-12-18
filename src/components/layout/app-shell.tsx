@@ -1,19 +1,40 @@
 "use client";
 
 // ============================================================
-// NERUVO — App Shell style Finexy : sidebar fixe (w-64) pliable
-// sur mobile + topbar dédiée (h-16). Charte flat #0A1D56 / #FFA500,
-// zéro dégradé, icônes Tabler exclusivement.
+// NERUVO — App Shell style Finexy : sidebar fixe (w-64) + tiroir
+// mobile animé (z-50, fond semi-transparent) + topbar h-16
+// équilibrée en 3 zones :
+//   · gauche  : menu hamburger (lg:hidden) + titre dynamique et
+//     fil d'Ariane discret (sm+)
+//   · centre  : recherche rapide (md+) ouvrant la modale ⌘K / Ctrl+K
+//   · droite  : recherche mobile (md:hidden) + pilules Streak & XP
+//     + bascule thème + menu avatar utilisateur
+// Charte flat #0A1D56 / #FFA500, zéro dégradé, icônes Papicons
+// (@getpapillon/papicons) exclusivement.
 // ============================================================
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  IconLayoutDashboard,
+  IconSchool,
+  IconTarget,
+  IconRocket,
+  IconTrophy,
+  IconCertificate,
+  IconSettings,
+  IconLogout,
+  IconSearch,
+  IconFlame,
+  IconBolt,
+  IconMenu,
+  IconCrown,
+  IconChevronRight,
+} from "@/lib/icons";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  IconLayoutDashboard, IconSchool, IconTarget, IconRocket, IconTrophy, IconCertificate,
-  IconSettings, IconLogout, IconSearch, IconFlame, IconBolt, IconMenu, IconX, IconCrown, IconChevronRight,
-} from "@tabler/icons-react";
+
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
+import { SearchModal } from "./search-modal";
 import { cn } from "@/lib/utils";
 import type { SessionPayload } from "@/types/auth";
 
@@ -27,7 +48,7 @@ export interface ShellUser extends SessionPayload {
 export interface SearchEntry {
   title: string;
   href: string;
-  kind: "course" | "lesson";
+  kind: "course" | "lesson" | "page";
   language: string;
 }
 
@@ -70,16 +91,45 @@ function usePageMeta(searchIndex: SearchEntry[]) {
 
 export function AppShell({ user, searchIndex, children }: { user: ShellUser; searchIndex: SearchEntry[]; children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [modKey, setModKey] = useState("Ctrl");
   const router = useRouter();
   const pathname = usePathname();
   const { title, crumbs } = usePageMeta(searchIndex);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (q.length < 2) return [];
-    return searchIndex.filter(e => e.title.toLowerCase().includes(q)).slice(0, 6);
-  }, [query, searchIndex]);
+  // Raccourci clavier ⌘K (macOS) / Ctrl+K (Windows, Linux) — bascule la modale.
+  useEffect(() => {
+    setModKey(/Mac|iPhone|iPad/i.test(navigator.userAgent) ? "⌘K" : "Ctrl+K");
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen(o => !o);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Ferme le tiroir à chaque navigation + via Échap.
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [pathname]);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen]);
+
+  // Verrouille le scroll du corps tant qu'une surcouche est ouverte.
+  useEffect(() => {
+    document.body.style.overflow = drawerOpen || searchOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [drawerOpen, searchOpen]);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -91,7 +141,7 @@ export function AppShell({ user, searchIndex, children }: { user: ShellUser; sea
     <div className="flex h-full flex-col">
       {/* Logo NERUVO */}
       <div className="flex h-16 shrink-0 items-center border-b border-slate-200 px-5 dark:border-slate-800">
-        <Link href="/dashboard" className="inline-flex items-center" aria-label="NERUVO">
+        <Link href="/dashboard" onClick={() => setDrawerOpen(false)} className="inline-flex items-center" aria-label="NERUVO">
           {/* eslint-disable @next/next/no-img-element */}
           <img src="/images/logo-light.png" alt="NERUVO" width={124} height={32} className="block dark:hidden" />
           <img src="/images/logo-dark.png" alt="NERUVO" width={124} height={32} className="hidden dark:block" />
@@ -116,7 +166,7 @@ export function AppShell({ user, searchIndex, children }: { user: ShellUser; sea
                       : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#111827]"
                   )}
                 >
-                  <item.icon size={19} stroke={1.9} />
+                  <item.icon size={19} />
                   {item.label}
                 </Link>
               </li>
@@ -160,13 +210,13 @@ export function AppShell({ user, searchIndex, children }: { user: ShellUser; sea
               : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#111827]"
           )}
         >
-          <IconSettings size={19} stroke={1.9} /> Paramètres
+          <IconSettings size={19} /> Paramètres
         </Link>
         <button
           onClick={() => void logout()}
           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-semantic-error transition-colors hover:bg-red-50 dark:hover:bg-[#1E293B]"
         >
-          <IconLogout size={19} stroke={1.9} /> Déconnexion
+          <IconLogout size={19} /> Déconnexion
         </button>
       </div>
     </div>
@@ -179,83 +229,100 @@ export function AppShell({ user, searchIndex, children }: { user: ShellUser; sea
         {sidebar}
       </aside>
 
-      {/* Sidebar mobile (overlay) */}
-      {drawerOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-slate-950/60" onClick={() => setDrawerOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col border-r border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-[#0B1120]">
-            {sidebar}
-          </aside>
-        </div>
-      )}
+      {/* Tiroir mobile — fond semi-transparent, toujours monté pour une
+          transition fluide (translate-x) ; inert quand il est fermé. */}
+      <div
+        className={cn(
+          "fixed inset-0 z-50 bg-slate-950/60 transition-opacity duration-300 lg:hidden",
+          drawerOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        )}
+        onClick={() => setDrawerOpen(false)}
+        aria-hidden="true"
+      />
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-300 ease-in-out dark:border-slate-800 dark:bg-[#0B1120] lg:hidden",
+          drawerOpen ? "translate-x-0 shadow-xl" : "-translate-x-full"
+        )}
+        aria-hidden={!drawerOpen}
+        inert={!drawerOpen}
+      >
+        {sidebar}
+      </aside>
+
+      {/* Modale de recherche rapide (⌘K / Ctrl+K) */}
+      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} searchIndex={searchIndex} />
 
       {/* Colonne principale */}
       <div className="flex min-h-screen flex-col lg:pl-64">
-        {/* Topbar h-16 */}
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 dark:border-slate-800 dark:bg-[#0B1120]/95">
-          <button onClick={() => setDrawerOpen(true)} className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-[#1E293B]" aria-label="Ouvrir le menu">
-            <IconMenu size={20} />
-          </button>
-
-          {/* Titre + fil d'Ariane */}
-          <div className="min-w-0">
-            <h1 className="truncate text-[15px] font-extrabold leading-tight text-slate-900 dark:text-white">{title}</h1>
-            <nav className="hidden items-center gap-1 text-[11px] font-medium text-slate-500 sm:flex dark:text-slate-400">
-              <Link href="/dashboard" className="hover:text-primary dark:hover:text-accent">NERUVO</Link>
-              {crumbs.map((c, i) => (
-                <span key={i} className="flex items-center gap-1">
-                  <IconChevronRight size={11} />
-                  {c.href ? <Link href={c.href} className="hover:text-primary dark:hover:text-accent">{c.label}</Link> : <span className="truncate">{c.label}</span>}
-                </span>
-              ))}
-            </nav>
-          </div>
-
-          {/* Recherche rapide */}
-          <div className="relative ml-auto hidden w-56 md:block xl:w-72">
-            <IconSearch size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === "Enter" && results[0]) {
-                  router.push(results[0].href);
-                  setQuery("");
-                }
-                if (e.key === "Escape") setQuery("");
-              }}
-              placeholder="Rechercher un cours, une leçon…"
-              className="w-full rounded-xl border-2 border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-accent focus:outline-none dark:border-slate-700 dark:bg-[#111827] dark:text-white dark:placeholder:text-slate-500"
-            />
-            {results.length > 0 && (
-              <div className="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-xl border-2 border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-[#111827]">
-                {results.map(r => (
-                  <Link
-                    key={r.href}
-                    href={r.href}
-                    onClick={() => setQuery("")}
-                    className="flex items-center justify-between gap-2 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#1E293B]"
-                  >
-                    <span className="truncate">{r.title}</span>
-                    <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-500 dark:bg-[#1E293B] dark:text-slate-400">
-                      {r.kind === "course" ? "cours" : "leçon"}
+        {/* Topbar h-16 en 3 zones équilibrées */}
+        <header className="sticky top-0 z-30 h-16 w-full shrink-0 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-[#0B1120]/95">
+          {/* Conteneur interne pleine largeur : aucune contrainte max-w-* */}
+          <div className="flex h-full w-full items-center justify-between gap-3 px-4 sm:px-6">
+            {/* — Gauche : menu mobile + titre dynamique + fil d'Ariane — */}
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+              <button
+                onClick={() => setDrawerOpen(true)}
+                className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-[#1E293B]"
+                aria-label="Ouvrir le menu"
+                aria-expanded={drawerOpen}
+              >
+                <IconMenu size={20} />
+              </button>
+              <div className="min-w-0">
+                <h1 className="truncate text-[15px] font-extrabold leading-tight text-slate-900 dark:text-white">{title}</h1>
+                <nav className="hidden items-center gap-1 text-[11px] font-medium text-slate-500 sm:flex dark:text-slate-400">
+                  <Link href="/dashboard" className="hover:text-primary dark:hover:text-accent">NERUVO</Link>
+                  {crumbs.map((c, i) => (
+                    <span key={i} className="flex items-center gap-1">
+                      <IconChevronRight size={11} />
+                      {c.href ? <Link href={c.href} className="hover:text-primary dark:hover:text-accent">{c.label}</Link> : <span className="truncate">{c.label}</span>}
                     </span>
-                  </Link>
-                ))}
+                  ))}
+                </nav>
               </div>
-            )}
+            </div>
+
+            {/* — Centre : recherche rapide (desktop) — */}
+            <button
+              onClick={() => setSearchOpen(true)}
+              className="hidden h-9 w-full max-w-md items-center gap-2 rounded-xl border-2 border-line-light bg-slate-50 px-3 text-sm font-medium text-slate-400 transition-colors hover:border-accent hover:text-slate-600 md:flex md:flex-1 dark:border-line-dark dark:bg-[#111827] dark:hover:text-slate-300"
+              aria-label="Ouvrir la recherche rapide"
+            >
+              <IconSearch size={15} className="shrink-0" />
+              <span className="truncate">Rechercher un cours, un projet ou un défi…</span>
+              <kbd className="ml-auto shrink-0 rounded-md border border-line-light bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-500 dark:border-line-dark dark:bg-[#1E293B] dark:text-slate-400">
+                {modKey}
+              </kbd>
+            </button>
+
+            {/* — Droite : recherche mobile + Streak + XP + thème + avatar — */}
+            <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+              <button
+                onClick={() => setSearchOpen(true)}
+                className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden dark:text-slate-300 dark:hover:bg-[#1E293B]"
+                aria-label="Rechercher"
+              >
+                <IconSearch size={19} />
+              </button>
+
+              <span
+                className="hidden items-center gap-1.5 rounded-xl border-2 border-line-light bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 sm:flex dark:border-line-dark dark:bg-[#161F33] dark:text-slate-200"
+                title={`Série de ${user.streak} jour${user.streak > 1 ? "s" : ""} consécutifs`}
+              >
+                <IconFlame size={15} className="text-accent" /> {user.streak}j
+              </span>
+              <span
+                className="hidden items-center gap-1.5 rounded-xl border-2 border-primary bg-primary px-2.5 py-1.5 text-xs font-bold text-accent sm:flex dark:border-primary"
+                title={`${user.xp} XP au total`}
+              >
+                <IconBolt size={15} /> {user.xp} XP
+              </span>
+
+              <ThemeToggle className="h-9 w-9" />
+              <UserMenu session={user} />
+            </div>
           </div>
-
-          {/* Streak + XP */}
-          <span className="hidden items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 sm:flex dark:border-slate-700 dark:bg-[#161F33] dark:text-slate-200" title="Série de jours consécutifs">
-            <IconFlame size={15} className="text-accent" /> {user.streak}j
-          </span>
-          <span className="hidden items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 sm:flex dark:border-slate-700 dark:bg-[#161F33] dark:text-slate-200" title="XP total">
-            <IconBolt size={15} className="text-accent" /> {user.xp} XP
-          </span>
-
-          <ThemeToggle className="h-9 w-9" />
-          <UserMenu session={user} />
         </header>
 
         {/* Contenu */}

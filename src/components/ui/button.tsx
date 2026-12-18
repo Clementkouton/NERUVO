@@ -31,8 +31,10 @@ interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 export function Button({ variant = "primary", size = "md", href, className, children, ...rest }: Props) {
   const classes = cn(BASE, VARIANTS[variant], SIZES[size], className);
   if (href) {
+    // Transmet onClick au Link aussi (fermeture du tiroir mobile, etc.).
+    const handleClick = rest.onClick as React.MouseEventHandler<HTMLAnchorElement> | undefined;
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} className={classes} onClick={handleClick}>
         {children}
       </Link>
     );
