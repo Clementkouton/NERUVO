@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { IconMoon, IconSun } from "@tabler/icons-react";
+import {
+  IconMoon,
+  IconSun,
+} from "@/lib/icons";
+
 import { cn } from "@/lib/utils";
 
 export function ThemeToggle({ className }: { className?: string }) {
@@ -28,7 +32,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         className
       )}
     >
-      {dark ? <IconSun size={18} stroke={2} /> : <IconMoon size={18} stroke={2} />}
+      {dark ? <IconSun size={18} /> : <IconMoon size={18} />}
     </button>
   );
 }
