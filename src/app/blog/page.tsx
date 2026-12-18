@@ -4,12 +4,16 @@
 // scripts/seed-community.ts).
 // ============================================================
 import type { Metadata } from "next";
+import {
+  IconBook,
+  IconClockHour3,
+  IconArrowRight,
+} from "@/lib/icons";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/time";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { IconBook, IconClockHour3, IconArrowRight } from "@tabler/icons-react";
 
 export const metadata: Metadata = { title: "Blog & Guides" };
 
@@ -56,7 +60,7 @@ export default async function BlogPage() {
             {featured && (
               <Link
                 href={`/blog/${featured.slug}`}
-                className="card-flat mt-6 block p-6 transition-colors hover:border-accent sm:p-8"
+                className="card-flat mt-6 block min-w-0 p-6 transition-colors hover:border-accent sm:p-8"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide ${CATEGORY_STYLES[featured.category] ?? "bg-surface-subtle text-ink-muted"}`}>
@@ -67,7 +71,7 @@ export default async function BlogPage() {
                   </span>
                   <span className="text-xs text-ink-muted">· {formatDate(featured.publishedAt)}</span>
                 </div>
-                <h2 className="mt-3 text-xl font-extrabold leading-snug text-ink-dark sm:text-2xl dark:text-ink-on-dark">
+                <h2 className="mt-3 min-w-0 break-words text-xl font-extrabold leading-snug text-ink-dark sm:text-2xl dark:text-ink-on-dark">
                   {featured.title}
                 </h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-ink-muted">{featured.excerpt}</p>
@@ -80,7 +84,7 @@ export default async function BlogPage() {
             {/* Grille des articles */}
             <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {rest.map(a => (
-                <Link key={a.id} href={`/blog/${a.slug}`} className="card-flat flex flex-col p-5 transition-colors hover:border-accent">
+                <Link key={a.id} href={`/blog/${a.slug}`} className="card-flat flex min-w-0 flex-col p-5 transition-colors hover:border-accent">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`rounded-lg px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide ${CATEGORY_STYLES[a.category] ?? "bg-surface-subtle text-ink-muted"}`}>
                       {a.category}
@@ -89,7 +93,7 @@ export default async function BlogPage() {
                       <IconClockHour3 size={13} /> {a.readMinutes} min
                     </span>
                   </div>
-                  <h3 className="mt-3 text-[17px] font-extrabold leading-snug text-ink-dark dark:text-ink-on-dark">{a.title}</h3>
+                  <h3 className="mt-3 min-w-0 break-words text-[17px] font-extrabold leading-snug text-ink-dark dark:text-ink-on-dark">{a.title}</h3>
                   <p className="mt-2 flex-1 text-sm leading-6 text-ink-muted">{a.excerpt}</p>
                   <p className="mt-3 flex items-center justify-between text-xs font-bold text-ink-dark dark:text-ink-dark-muted">
                     <span>{a.authorName} · {formatDate(a.publishedAt)}</span>

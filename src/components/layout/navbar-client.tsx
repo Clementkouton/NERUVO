@@ -5,19 +5,15 @@
 // Ouverture au survol ET au clic, fermeture par clic extérieur /
 // Échap / navigation, palette de recherche ⌘K, accordéon mobile.
 // Charte FLAT strict : aplats unis #0A1D56 / #FFA500, zéro dégradé,
-// icônes Tabler exclusivement.
+// icônes Papicons (@getpapillon/papicons) exclusivement.
 // ============================================================
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  IconChevronDown, IconMenu2, IconX, IconSearch, IconArrowRight,
-  IconTarget, IconStack2, IconMessages, IconTrophy, IconPresentation,
-  IconCalendarMonth, IconFlame, IconBook,
-} from "@tabler/icons-react";
+import { usePathname, useRouter } from "next/navigation";
+
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
-import { CourseIcon } from "@/lib/icons";
+import { CourseIcon, IconChevronDown, IconMenu2, IconX, IconSearch, IconArrowRight, IconTarget, IconStack2, IconMessages, IconTrophy, IconPresentation, IconCalendarMonth, IconFlame, IconBook, IconCertificate, IconSettings, IconLogout } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -36,7 +32,7 @@ const COMMUNITY_ICONS: Record<CommunityIcon, ComponentType> = {
   book: IconBook,
 };
 
-type ComponentType = React.ComponentType<{ size?: number; stroke?: number; className?: string }>;
+type ComponentType = React.ComponentType<{ size?: number;className?: string }>;
 
 const PRACTICE_ICONS: Record<string, ComponentType> = { target: IconTarget, layers: IconStack2 };
 
@@ -126,7 +122,7 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
 }
 
 /* ================= Accordion mobile ================= */
-function MobileAccordion({ authed }: { authed: boolean }) {
+function MobileAccordion({ onNavigate }: { onNavigate?: () => void }) {
   const [open, setOpen] = useState<MenuKey | null>(null);
 
   function toggle(key: MenuKey) {
@@ -146,7 +142,7 @@ function MobileAccordion({ authed }: { authed: boolean }) {
         </button>
         {open === "apprendre" && (
           <div className="space-y-4 border-l-2 border-line-light pb-3 pl-4 dark:border-line-dark">
-            <Link href="/courses" className="block pt-2 text-sm font-extrabold text-accent hover:underline">
+            <Link href="/courses" onClick={onNavigate} className="block pt-2 text-sm font-extrabold text-accent hover:underline">
               Tous les parcours →
             </Link>
             {LEARN_COLUMNS.map(col => (
@@ -155,7 +151,7 @@ function MobileAccordion({ authed }: { authed: boolean }) {
                 <ul className="space-y-1">
                   {col.items.map(i => (
                     <li key={col.title + i.slug}>
-                      <Link href={`/courses/${i.slug}`} className="flex items-center text-sm font-semibold text-ink-dark dark:text-ink-on-dark">
+                      <Link href={`/courses/${i.slug}`} onClick={onNavigate} className="flex items-center text-sm font-semibold text-ink-dark dark:text-ink-on-dark">
                         {i.label}
                         {i.pro && <ProBadge />}
                       </Link>
@@ -180,7 +176,7 @@ function MobileAccordion({ authed }: { authed: boolean }) {
               const Icon = PRACTICE_ICONS[i.icon];
               return (
                 <li key={i.href}>
-                  <Link href={i.href} className="flex items-start gap-2.5 rounded-xl px-2 py-2 hover:bg-surface-subtle dark:hover:bg-surface-dark-subtle">
+                  <Link href={i.href} onClick={onNavigate} className="flex items-start gap-2.5 rounded-xl px-2 py-2 hover:bg-surface-subtle dark:hover:bg-surface-dark-subtle">
                     <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary dark:bg-primary-900 dark:text-accent">
                       <Icon size={16} />
                     </span>
@@ -197,8 +193,8 @@ function MobileAccordion({ authed }: { authed: boolean }) {
       </div>
 
       {/* — Liens directs — */}
-      <Link href="/builds" className={cn(sectionBtn, "justify-start")}>Projets</Link>
-      <Link href="/pricing" className={cn(sectionBtn, "justify-start")}>Tarifs</Link>
+      <Link href="/builds" onClick={onNavigate} className={cn(sectionBtn, "justify-start")}>Projets</Link>
+      <Link href="/pricing" onClick={onNavigate} className={cn(sectionBtn, "justify-start")}>Tarifs</Link>
 
       {/* — Communauté — */}
       <div>
@@ -212,7 +208,7 @@ function MobileAccordion({ authed }: { authed: boolean }) {
               const Icon = COMMUNITY_ICONS[i.icon];
               return (
                 <li key={i.href}>
-                  <Link href={i.href} className="flex items-start gap-2.5 rounded-xl px-2 py-2 hover:bg-surface-subtle dark:hover:bg-surface-dark-subtle">
+                  <Link href={i.href} onClick={onNavigate} className="flex items-start gap-2.5 rounded-xl px-2 py-2 hover:bg-surface-subtle dark:hover:bg-surface-dark-subtle">
                     <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary dark:bg-primary-900 dark:text-accent">
                       <Icon size={16} />
                     </span>
@@ -228,12 +224,6 @@ function MobileAccordion({ authed }: { authed: boolean }) {
         )}
       </div>
 
-      {!authed && (
-        <div className="flex gap-2 pt-3">
-          <Button href="/login" variant="outline" size="sm" className="flex-1">Connexion</Button>
-          <Button href="/register" variant="accent" size="sm" className="flex-1">Commencer</Button>
-        </div>
-      )}
     </nav>
   );
 }
@@ -246,6 +236,16 @@ export function NavbarClient({ authed }: { authed: boolean }) {
   const headerRef = useRef<HTMLElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
+
+  // Déconnexion : invalide la session puis retour à /login.
+  async function logout() {
+    setMobileOpen(false);
+    setOpenMenu(null);
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  }
 
   // Fermeture sur navigation + clic extérieur + Échap + ⌘K global
   useEffect(() => {
@@ -308,7 +308,7 @@ export function NavbarClient({ authed }: { authed: boolean }) {
         <Logo variant="auto" width={118} />
 
         {/* ——— Navigation desktop ——— */}
-        <div className="hidden items-center gap-0.5 lg:flex" onMouseLeave={scheduleClose}>
+        <div className="hidden lg:flex items-center gap-6" onMouseLeave={scheduleClose}>
           {/* Menu 1 — Apprendre (méga-menu 4 colonnes).
               Wrapper SANS `relative` : le panneau se centre sur le header
               (sticky = ancêtre positionné) et non sous le seul bouton. */}
@@ -403,7 +403,12 @@ export function NavbarClient({ authed }: { authed: boolean }) {
             Projets
           </Link>
 
-          {/* Menu 4 — Communauté (dropdown) */}
+          {/* Lien 4 — Tarifs */}
+          <Link href="/pricing" className={triggerCls("tarifs" as MenuKey)} onMouseEnter={() => setOpenMenu(null)}>
+            Tarifs
+          </Link>
+
+          {/* Menu 5 — Communauté (dropdown) */}
           <div className="relative" onMouseEnter={() => { cancelClose(); setOpenMenu("communaute"); }}>
             <button onClick={() => setOpenMenu(openMenu === "communaute" ? null : "communaute")} aria-expanded={openMenu === "communaute"} aria-haspopup="true" className={triggerCls("communaute")}>
               Communauté
@@ -429,14 +434,10 @@ export function NavbarClient({ authed }: { authed: boolean }) {
             )}
           </div>
 
-          {/* Lien 5 — Tarifs */}
-          <Link href="/pricing" className={triggerCls("tarifs" as MenuKey)} onMouseEnter={() => setOpenMenu(null)}>
-            Tarifs
-          </Link>
         </div>
 
         {/* ——— Actions à droite ——— */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setSearchOpen(true)}
             aria-label="Recherche rapide (Ctrl+K)"
@@ -457,7 +458,7 @@ export function NavbarClient({ authed }: { authed: boolean }) {
               <Button href="/login" variant="ghost" size="sm" className="hidden text-ink-dark hover:bg-surface-subtle sm:inline-flex dark:text-ink-on-dark dark:hover:bg-surface-dark-subtle">
                 Connexion
               </Button>
-              <Button href="/register" variant="accent" size="sm">
+              <Button href="/register" variant="accent" size="sm" className="hidden sm:inline-flex">
                 Commencer
               </Button>
             </>
@@ -473,10 +474,50 @@ export function NavbarClient({ authed }: { authed: boolean }) {
         </div>
       </nav>
 
-      {/* ——— Accordéon mobile ——— */}
+      {/* ——— Tiroir mobile complet : accordéons + actions du compte ——— */}
       {mobileOpen && (
-        <div className="border-t-2 border-line-light bg-surface-light lg:hidden dark:border-line-dark dark:bg-surface-dark">
-          <MobileAccordion authed={authed} />
+        <div className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t-2 border-line-light bg-surface-light lg:hidden dark:border-line-dark dark:bg-surface-dark">
+          <MobileAccordion onNavigate={() => setMobileOpen(false)} />
+
+          {/* Bas du tiroir — section séparée par une bordure nette */}
+          <div className="border-t-2 border-line-light px-4 py-4 dark:border-line-dark">
+            {authed ? (
+              <div className="space-y-1.5">
+                <Button href="/dashboard" variant="accent" size="md" className="w-full" onClick={() => setMobileOpen(false)}>
+                  Accéder à mon espace <IconArrowRight size={16} />
+                </Button>
+                <Link
+                  href="/certificates"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold text-ink-dark transition-colors hover:bg-surface-subtle dark:text-ink-on-dark dark:hover:bg-surface-dark-subtle"
+                >
+                  <IconCertificate size={17} /> Mes certificats
+                </Link>
+                <Link
+                  href="/settings"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold text-ink-dark transition-colors hover:bg-surface-subtle dark:text-ink-on-dark dark:hover:bg-surface-dark-subtle"
+                >
+                  <IconSettings size={17} /> Paramètres
+                </Link>
+                <button
+                  onClick={() => void logout()}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-semantic-error transition-colors hover:bg-red-50 dark:hover:bg-[#1E293B]"
+                >
+                  <IconLogout size={17} /> Déconnexion
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Button href="/register" variant="accent" size="md" className="w-full" onClick={() => setMobileOpen(false)}>
+                  Commencer gratuitement <IconArrowRight size={16} />
+                </Button>
+                <Button href="/login" variant="outline" size="md" className="w-full" onClick={() => setMobileOpen(false)}>
+                  Se connecter
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
