@@ -6,10 +6,16 @@
 // Composant client : état local optimiste + router.refresh().
 // ============================================================
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
-  IconHeart, IconMessageCircle, IconSend, IconCircleCheck, IconBolt, IconLogin,
-} from "@tabler/icons-react";
+  IconHeart,
+  IconMessageCircle,
+  IconSend,
+  IconCircleCheck,
+  IconBolt,
+  IconLogin,
+} from "@/lib/icons";
+import { useRouter } from "next/navigation";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -132,7 +138,7 @@ function PostCard({ post, authed }: { post: FeedPost; authed: boolean }) {
               : "text-ink-muted hover:bg-surface-subtle dark:hover:bg-surface-dark"
           )}
         >
-          <IconHeart size={17} stroke={liked ? 2.4 : 1.9} className={liked ? "text-accent" : undefined} />
+          <IconHeart size={17} className={liked ? "text-accent" : undefined} />
           {likeCount > 0 ? likeCount : "J'aime"}
         </button>
         <button

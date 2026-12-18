@@ -1,9 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import {
+  IconAlertTriangle,
+  IconEye,
+  IconEyeOff,
+  IconLock,
+  IconMail,
+  IconUser,
+} from "@/lib/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { IconAlertTriangle, IconEye, IconEyeOff, IconLock, IconMail, IconUser } from "@tabler/icons-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -14,6 +22,50 @@ function ErrorBox({ message }: { message: string }) {
       {message}
     </div>
   );
+}
+
+/** Délai dur des requêtes d'auth : au-delà, on abandonne et on affiche une erreur. */
+const FETCH_TIMEOUT_MS = 15_000;
+
+interface FetchJsonResult {
+  ok: boolean;
+  data: Record<string, unknown>;
+}
+
+/**
+ * POST JSON avec AbortController : la promesse ne peut jamais rester en
+ * suspens (bouclier navigateur, extension, réseau coupé…), le bouton
+ * repasse toujours à son état normal et un message clair s'affiche.
+ */
+async function postJson(url: string, body: unknown): Promise<FetchJsonResult> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    let data: Record<string, unknown> = {};
+    try {
+      data = (await res.json()) as Record<string, unknown>;
+    } catch {
+      /* corps vide ou non-JSON (ex : 502 d'infra) */
+    }
+    return { ok: res.ok, data };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Libellé d'erreur lisible : abort → délai dépassé, sinon message serveur. */
+function errorMessage(err: unknown, fallback: string): string {
+  if (err instanceof DOMException && err.name === "AbortError") {
+    return "Délai dépassé — vérifie ta connexion Internet (ou un bloqueur de contenu) puis réessaie.";
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return fallback;
 }
 
 function PasswordInput({ label, name, placeholder, autoComplete }: { label: string; name: string; placeholder?: string; autoComplete?: string }) {
@@ -54,18 +106,16 @@ export function LoginForm({ next }: { next?: string }) {
     setError("");
     const fd = new FormData(e.currentTarget);
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
+      const { ok, data } = await postJson("/api/auth/login", {
+        email: fd.get("email"),
+        password: fd.get("password"),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Connexion impossible");
+      if (!ok) throw new Error((data.error as string) ?? "Connexion impossible");
       const safeNext = next && next.startsWith("/") ? next : "/dashboard";
       router.push(safeNext);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur inattendue");
+      setError(errorMessage(err, "Connexion impossible"));
       setLoading(false);
     }
   }
@@ -109,20 +159,15 @@ export function RegisterForm() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: fd.get("name"), username: fd.get("username"),
-          email: fd.get("email"), password,
-        }),
+      const { ok, data } = await postJson("/api/auth/register", {
+        name: fd.get("name"), username: fd.get("username"),
+        email: fd.get("email"), password,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Inscription impossible");
+      if (!ok) throw new Error((data.error as string) ?? "Inscription impossible");
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur inattendue");
+      setError(errorMessage(err, "Inscription impossible"));
       setLoading(false);
     }
   }
@@ -156,14 +201,15 @@ export function ForgotForm() {
     e.preventDefault();
     setLoading(true);
     const fd = new FormData(e.currentTarget);
-    await fetch("/api/auth/forgot-password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: fd.get("email") }),
-    });
-    // Réponse volontairement identique que le compte existe ou non (anti-énumération)
-    setSent(true);
-    setLoading(false);
+    try {
+      // Réponse volontairement identique que le compte existe ou non (anti-énumération)
+      await postJson("/api/auth/forgot-password", { email: fd.get("email") });
+    } catch {
+      /* même en cas d'échec réseau, on affiche le message générique */
+    } finally {
+      setSent(true);
+      setLoading(false);
+    }
   }
 
   if (sent) {
@@ -207,17 +253,15 @@ export function ResetForm({ token }: { token: string }) {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/auth/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, password: fd.get("password") }),
+      const { ok, data } = await postJson("/api/auth/reset-password", {
+        token,
+        password: fd.get("password"),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Lien invalide ou expiré");
+      if (!ok) throw new Error((data.error as string) ?? "Lien invalide ou expiré");
       router.push("/login?reset=1");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur inattendue");
+      setError(errorMessage(err, "Lien invalide ou expiré"));
       setLoading(false);
     }
   }

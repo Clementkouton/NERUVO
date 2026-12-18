@@ -7,8 +7,14 @@
 // vérifié côté serveur).
 // ============================================================
 import { useState } from "react";
+import {
+  IconFlame,
+  IconCircleCheck,
+  IconTrophy,
+  IconRotate,
+} from "@/lib/icons";
 import { useRouter } from "next/navigation";
-import { IconFlame, IconCircleCheck, IconTrophy, IconRotate } from "@tabler/icons-react";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

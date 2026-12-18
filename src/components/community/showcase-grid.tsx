@@ -7,7 +7,13 @@
 // sandboxée (même mécanique que le hero et l'IDE des leçons).
 // ============================================================
 import { useEffect, useRef, useState } from "react";
-import { IconX, IconPlayerPlay, IconCode, IconRotate } from "@tabler/icons-react";
+import {
+  IconX,
+  IconPlayerPlay,
+  IconCode,
+  IconRotate,
+} from "@/lib/icons";
+
 import { cn } from "@/lib/utils";
 
 export interface ShowcaseItem {

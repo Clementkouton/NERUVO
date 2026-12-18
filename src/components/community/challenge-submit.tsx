@@ -5,10 +5,15 @@
 // formulaire de soumission (POST /api/community/challenge).
 // ============================================================
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
-  IconSend, IconTrophy, IconCircleCheck, IconExternalLink, IconLogin,
-} from "@tabler/icons-react";
+  IconSend,
+  IconTrophy,
+  IconCircleCheck,
+  IconExternalLink,
+  IconLogin,
+} from "@/lib/icons";
+import { useRouter } from "next/navigation";
+
 import { Button } from "@/components/ui/button";
 
 interface Props {
