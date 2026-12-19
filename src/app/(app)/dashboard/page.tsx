@@ -211,7 +211,7 @@ export default async function DashboardPage() {
           <Panel key={k.label}>
             <div className="flex items-start justify-between gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-primary-100 bg-primary-50 text-primary dark:border-slate-700 dark:bg-[#0A1D56] dark:text-accent">
-                <k.icon size={21} stroke={2} />
+                <k.icon size={21} />
               </span>
               <span
                 className={cn(
