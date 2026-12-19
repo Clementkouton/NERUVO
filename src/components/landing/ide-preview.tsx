@@ -6,7 +6,11 @@
 // des leçons : fichier, éditeur sombre, console/aperçu attendus.
 // ============================================================
 import { useState } from "react";
-import { IconCode, IconPlayerPlay } from "@tabler/icons-react";
+import {
+  IconCode,
+  IconPlayerPlay,
+} from "@/lib/icons";
+
 import { cn } from "@/lib/utils";
 
 interface TabDef {

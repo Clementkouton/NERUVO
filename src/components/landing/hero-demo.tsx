@@ -1,7 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { IconPlayerPlay, IconRotate, IconCheck } from "@tabler/icons-react";
+import {
+  IconPlayerPlay,
+  IconRotate,
+  IconCheck,
+} from "@/lib/icons";
 
 /**
  * Mini-démo interactive du hero : exécute du JavaScript RÉEL dans une

@@ -7,7 +7,16 @@
 // Déboguer l'erreur / Exemple similaire) + contexte IDE complet transmis
 // silencieusement à chaque message (code, sortie console, erreur).
 import { useState } from "react";
-import { IconChevronDown, IconMessageCircle, IconSend, IconSparkles, IconSearch, IconBug, IconCopy } from "@tabler/icons-react";
+import {
+  IconChevronDown,
+  IconMessageCircle,
+  IconSend,
+  IconSparkles,
+  IconSearch,
+  IconBug,
+  IconCopy,
+} from "@/lib/icons";
+
 import { cn } from "@/lib/utils";
 import { GROQ_MODELS, DEFAULT_GROQ_MODEL, type GroqModelOption } from "@/lib/groq-models";
 

@@ -8,8 +8,8 @@
 // ============================================================
 import Link from "next/link";
 import catalog from "@/data/catalog.json";
-import { CourseIcon } from "@/lib/icons";
-import { IconMap, IconBolt } from "@tabler/icons-react";
+import { CourseIcon, IconMap, IconBolt } from "@/lib/icons";
+
 import { cn } from "@/lib/utils";
 
 interface VideoInfo { id: string; author: string; title: string }
