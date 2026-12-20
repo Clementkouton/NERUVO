@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
+import {
+  IconCheck,
+  IconCrown,
+  IconRocket,
+  IconShieldCheck,
+  IconBolt,
+  IconCertificate,
+} from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Card, CardTitle } from "@/components/ui/card";
-import { IconCheck, IconCrown, IconRocket, IconShieldCheck, IconBolt, IconCertificate } from "@tabler/icons-react";
+
 import { CheckoutButton } from "@/components/pricing/checkout-button";
 import { PLAN_PRICES } from "@/lib/saspay";
 import { formatFCFA } from "@/lib/utils";
@@ -21,7 +29,7 @@ const COMPARE = [
 ];
 
 function Check({ v }: { v: boolean | string }) {
-  if (v === true) return <IconCheck size={17} className="text-semantic-success" stroke={2.5} />;
+  if (v === true) return <IconCheck size={17} className="text-semantic-success" />;
   if (v === false) return <span className="text-ink-muted">—</span>;
   return <span className="text-xs font-bold text-ink-muted">{v}</span>;
 }
@@ -60,7 +68,7 @@ export default async function PricingPage() {
           <Card className="p-7">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white">
-                <IconRocket size={22} stroke={2} />
+                <IconRocket size={22} />
               </span>
               <div>
                 <CardTitle>Explorateur</CardTitle>
@@ -69,10 +77,10 @@ export default async function PricingPage() {
             </div>
             <p className="mt-5 text-3xl font-extrabold">0 FCFA</p>
             <ul className="mt-6 space-y-2.5 text-sm">
-              <li className="flex items-center gap-2"><IconCheck size={16} className="text-semantic-success" stroke={2.5} /> 2 premiers chapitres de chaque parcours</li>
-              <li className="flex items-center gap-2"><IconCheck size={16} className="text-semantic-success" stroke={2.5} /> Tous les moteurs d&apos;exécution</li>
-              <li className="flex items-center gap-2"><IconCheck size={16} className="text-semantic-success" stroke={2.5} /> Mentor IA : 10 messages / jour</li>
-              <li className="flex items-center gap-2"><IconCheck size={16} className="text-semantic-success" stroke={2.5} /> Badges, XP et certificats</li>
+              <li className="flex items-center gap-2"><IconCheck size={16} className="text-semantic-success" /> 2 premiers chapitres de chaque parcours</li>
+              <li className="flex items-center gap-2"><IconCheck size={16} className="text-semantic-success" /> Tous les moteurs d&apos;exécution</li>
+              <li className="flex items-center gap-2"><IconCheck size={16} className="text-semantic-success" /> Mentor IA : 10 messages / jour</li>
+              <li className="flex items-center gap-2"><IconCheck size={16} className="text-semantic-success" /> Badges, XP et certificats</li>
             </ul>
             {session ? (
               <p className="mt-7 rounded-xl border-2 border-line-light bg-surface-subtle px-4 py-3 text-center text-sm font-bold text-ink-muted">
@@ -92,7 +100,7 @@ export default async function PricingPage() {
             </span>
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary">
-                <IconCrown size={22} stroke={2} />
+                <IconCrown size={22} />
               </span>
               <div>
                 <h2 className="text-lg font-extrabold">NERUVO Pro</h2>
@@ -107,10 +115,10 @@ export default async function PricingPage() {
               <p className="text-sm text-ink-on-dark/80">ou <strong className="text-accent">{formatFCFA(PLAN_PRICES.LIFETIME)}</strong> à vie</p>
             </div>
             <ul className="mt-6 space-y-2.5 text-sm text-ink-on-dark/90">
-              <li className="flex items-center gap-2"><IconCheck size={16} className="text-accent" stroke={2.5} /> Les 73 leçons avancées + projets</li>
-              <li className="flex items-center gap-2"><IconCheck size={16} className="text-accent" stroke={2.5} /> Mentor IA illimité</li>
-              <li className="flex items-center gap-2"><IconCheck size={16} className="text-accent" stroke={2.5} /> Activation instantanée + reçu email</li>
-              <li className="flex items-center gap-2"><IconCheck size={16} className="text-accent" stroke={2.5} /> Support prioritaire</li>
+              <li className="flex items-center gap-2"><IconCheck size={16} className="text-accent" /> Les 73 leçons avancées + projets</li>
+              <li className="flex items-center gap-2"><IconCheck size={16} className="text-accent" /> Mentor IA illimité</li>
+              <li className="flex items-center gap-2"><IconCheck size={16} className="text-accent" /> Activation instantanée + reçu email</li>
+              <li className="flex items-center gap-2"><IconCheck size={16} className="text-accent" /> Support prioritaire</li>
             </ul>
             <div className="mt-7 space-y-3">
               {session ? (

@@ -32,6 +32,12 @@ interface Props {
   getContext: () => { code: string; error: string; output: string };
 }
 
+const ACTION_LABEL: Record<Exclude<MentorMode, "chat">, string> = {
+  analyze: "Analyser mon code",
+  debug: "Déboguer l'erreur",
+  example: "Exemple similaire",
+};
+
 export function MentorChat({ courseSlug, chapterSlug, lessonSlug, lastError, getContext }: Props) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
