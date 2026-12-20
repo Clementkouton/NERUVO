@@ -1,29 +1,53 @@
 "use client";
 
 // ============================================================
-// PratiqueBoard — mini-défis quotidiens filtrables par langage.
-// La réponse est vérifiée côté client pour un feedback instantané,
-// puis re-vérifiée côté serveur (/api/bonus/complete) avant de
-// créditer les +5 XP bonus. Idempotent : un défi = une récompense.
+// PratiqueBoard — mini-défis quotidiens filtrables par langage
+// et par difficulté. La réponse est vérifiée côté client pour un
+// feedback instantané, puis re-vérifiée côté serveur
+// (/api/bonus/complete) avant de créditer les +5 XP bonus.
+// Idempotent : un défi = une récompense.
 // ============================================================
 import { useMemo, useState } from "react";
-import { PRACTICE_EXERCISES, PRACTICE_LANGUAGES, type PracticeExercise, type PracticeLanguage } from "@/data/practice";
+import {
+  IconTarget,
+  IconBolt,
+  IconCircleCheck,
+  IconArrowRight,
+  IconPlayerPlay,
+  IconFilter,
+} from "@/lib/icons";
+import {
+  PRACTICE_DIFFICULTIES,
+  PRACTICE_EXERCISES,
+  PRACTICE_LANGUAGES,
+  type PracticeDifficulty,
+  type PracticeExercise,
+  type PracticeLanguage,
+} from "@/data/practice";
 import { checkPractice } from "@/lib/practice-check";
-import { IconTarget, IconBolt, IconCircleCheck, IconArrowRight, IconPlayerPlay } from "@tabler/icons-react";
+
 import { cn } from "@/lib/utils";
 
 interface Props {
   /** Défis déjà récompensés ( BonusCompletion kind="practice" ). */
   doneSlugs: string[];
   /** Sous-ensemble d'exercices à afficher (ex. un pack /practice/packs).
-   *  Absent → catalogue complet avec filtres par langage. */
+   *  Absent → catalogue complet avec filtres par langage et difficulté. */
   exercises?: PracticeExercise[];
-  /** Masquer les filtres par langage (mode pack). */
+  /** Masquer les filtres (mode pack). */
   showFilter?: boolean;
 }
 
+/** Chip de difficulté : aplats unis francs, texte contrasté, aucun dégradé. */
+const DIFFICULTY_CHIP: Record<PracticeDifficulty, string> = {
+  Facile: "bg-[#16A34A] text-white dark:bg-[#15803D] dark:text-white",
+  Moyen: "bg-[#FFA500] text-[#0A1D56] dark:bg-[#FFA500] dark:text-[#0A1D56]",
+  Difficile: "bg-[#DC2626] text-white dark:bg-[#B91C1C] dark:text-white",
+};
+
 export function PracticeBoard({ doneSlugs, exercises, showFilter = true }: Props) {
   const [filter, setFilter] = useState<PracticeLanguage | "Tous">("Tous");
+  const [difficulty, setDifficulty] = useState<PracticeDifficulty | "Tous">("Tous");
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [results, setResults] = useState<Record<string, boolean[]>>({});
@@ -34,8 +58,13 @@ export function PracticeBoard({ doneSlugs, exercises, showFilter = true }: Props
 
   const source = exercises ?? PRACTICE_EXERCISES;
   const filtered = useMemo(
-    () => (filter === "Tous" ? source : source.filter(e => e.language === filter)),
-    [filter, source]
+    () =>
+      source.filter(
+        e =>
+          (filter === "Tous" || e.language === filter) &&
+          (difficulty === "Tous" || e.difficulty === difficulty)
+      ),
+    [filter, difficulty, source]
   );
 
   function openExercise(ex: PracticeExercise) {
@@ -78,24 +107,45 @@ export function PracticeBoard({ doneSlugs, exercises, showFilter = true }: Props
 
   return (
     <div>
-      {/* Filtres par langage */}
+      {/* Filtres par langage et par difficulté */}
       {showFilter && (
-      <div className="flex flex-wrap gap-2">
-        {(["Tous", ...PRACTICE_LANGUAGES] as const).map(lang => (
-          <button
-            key={lang}
-            onClick={() => setFilter(lang)}
-            className={cn(
-              "rounded-xl border-2 px-3.5 py-1.5 text-sm font-bold transition-colors",
-              filter === lang
-                ? "border-primary bg-primary text-white dark:border-accent dark:bg-accent dark:text-[#0A1D56]"
-                : "border-slate-200 bg-white text-slate-700 hover:border-accent dark:border-slate-700 dark:bg-[#111827] dark:text-slate-300"
-            )}
-          >
-            {lang}
-          </button>
-        ))}
-      </div>
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {(["Tous", ...PRACTICE_LANGUAGES] as const).map(lang => (
+              <button
+                key={lang}
+                onClick={() => setFilter(lang)}
+                className={cn(
+                  "rounded-xl border-2 px-3.5 py-1.5 text-sm font-bold transition-colors",
+                  filter === lang
+                    ? "border-primary bg-primary text-white dark:border-accent dark:bg-accent dark:text-[#0A1D56]"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-accent dark:border-slate-700 dark:bg-[#111827] dark:text-slate-300"
+                )}
+              >
+                {lang}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              <IconFilter size={14} /> Difficulté
+            </span>
+            {(["Tous", ...PRACTICE_DIFFICULTIES] as const).map(diff => (
+              <button
+                key={diff}
+                onClick={() => setDifficulty(diff)}
+                className={cn(
+                  "rounded-xl border-2 px-3.5 py-1.5 text-sm font-bold transition-colors",
+                  difficulty === diff
+                    ? "border-primary bg-primary text-white dark:border-accent dark:bg-accent dark:text-[#0A1D56]"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-accent dark:border-slate-700 dark:bg-[#111827] dark:text-slate-300"
+                )}
+              >
+                {diff}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
       {flash && (
@@ -119,8 +169,10 @@ export function PracticeBoard({ doneSlugs, exercises, showFilter = true }: Props
             <article
               key={ex.slug}
               className={cn(
-                "rounded-xl border bg-white p-5 transition-colors dark:bg-[#111827]",
-                done ? "border-semantic-success/60" : "border-slate-200 dark:border-slate-800"
+                "rounded-xl border-2 bg-white p-5 transition-colors dark:bg-[#111827]",
+                done
+                  ? "border-semantic-success/60"
+                  : "border-[#DCE2EC] hover:border-accent dark:border-[#1E293B]"
               )}
             >
               <div className="flex items-start justify-between gap-3">
@@ -128,6 +180,14 @@ export function PracticeBoard({ doneSlugs, exercises, showFilter = true }: Props
                   <IconTarget size={19} />
                 </span>
                 <div className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "rounded-lg px-2 py-1 text-[10.5px] font-bold uppercase",
+                      DIFFICULTY_CHIP[ex.difficulty]
+                    )}
+                  >
+                    {ex.difficulty}
+                  </span>
                   <span className="rounded-lg bg-slate-100 px-2 py-1 text-[10.5px] font-bold uppercase text-slate-600 dark:bg-[#1E293B] dark:text-slate-300">
                     {ex.language}
                   </span>
@@ -204,7 +264,7 @@ export function PracticeBoard({ doneSlugs, exercises, showFilter = true }: Props
 
       {filtered.length === 0 && (
         <p className="mt-6 rounded-xl border-2 border-dashed border-slate-200 p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-          Aucun défi pour ce langage pour le moment.
+          Aucun défi ne correspond à ces filtres pour le moment.
         </p>
       )}
     </div>
