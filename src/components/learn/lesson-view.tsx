@@ -483,7 +483,10 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
             )}>
               <div className="flex items-center justify-between gap-2 px-1 pb-2">
                 <div className="flex rounded-xl border-2 border-line-dark bg-surface-dark-subtle p-1">
-                  {(["apercu", "Aperçu visuel", IconAppWindow], ["console", "Console JS", IconTerminal2]] as const).map(([mode, label, Ico]) => (
+                  {([
+                    ["apercu", "Aperçu visuel", IconAppWindow],
+                    ["console", "Console JS", IconTerminal2],
+                  ] as const).map(([mode, label, Ico]) => (
                     <button
                       key={mode}
                       type="button"
