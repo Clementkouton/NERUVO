@@ -4,13 +4,17 @@
 // via les APIs /api/community/* (authentification requise).
 // ============================================================
 import type { Metadata } from "next";
+import {
+  IconMessages,
+  IconTrophy,
+  IconPresentation,
+} from "@/lib/icons";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { timeAgo } from "@/lib/time";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CommunityFeed, type FeedPost } from "@/components/community/feed";
-import { IconMessages, IconTrophy, IconPresentation } from "@tabler/icons-react";
 
 export const metadata: Metadata = { title: "Communauté" };
 

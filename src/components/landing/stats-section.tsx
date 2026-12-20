@@ -3,9 +3,16 @@
 // (aplat unis, compteurs JetBrains Mono, citations cartonnées).
 // ============================================================
 import catalog from "@/data/catalog.json";
+import {
+  IconBolt,
+  IconBook2,
+  IconCpu,
+  IconQuote,
+  IconTarget,
+  IconVideo,
+} from "@/lib/icons";
 import { BUILDS } from "@/data/builds";
 import { PRACTICE_EXERCISES } from "@/data/practice";
-import { IconBolt, IconBook2, IconCpu, IconQuote, IconTarget, IconVideo } from "@tabler/icons-react";
 
 interface Testimonial {
   name: string;
@@ -74,7 +81,7 @@ export function StatsSection() {
         <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {STATS.map(s => (
             <div key={s.label} className="rounded-xl border-2 border-line-light bg-surface-light p-4 dark:border-line-dark dark:bg-[#111827]">
-              <s.icon size={20} className="text-accent" stroke={2} />
+              <s.icon size={20} className="text-accent" />
               <p className="mt-2 font-mono text-2xl font-extrabold text-primary dark:text-white">{s.value}</p>
               <p className="text-xs font-semibold leading-5 text-ink-muted dark:text-ink-dark-muted">{s.label}</p>
             </div>

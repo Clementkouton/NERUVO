@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
+import {
+  IconRocket,
+  IconBolt,
+  IconCircleCheck,
+  IconArrowRight,
+  IconListCheck,
+  IconVideo,
+} from "@/lib/icons";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { BUILDS } from "@/data/builds";
-import { IconRocket, IconBolt, IconCircleCheck, IconArrowRight, IconListCheck, IconVideo } from "@tabler/icons-react";
+
 import { Chip } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 

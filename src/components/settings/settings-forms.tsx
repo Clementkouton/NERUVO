@@ -6,8 +6,14 @@
 // couleurs sémantiques flat NERUVO (zéro dégradé).
 // ============================================================
 import { useState } from "react";
+import {
+  IconCircleCheck,
+  IconAlertTriangle,
+  IconUser,
+  IconLock,
+} from "@/lib/icons";
 import { useRouter } from "next/navigation";
-import { IconCircleCheck, IconAlertTriangle, IconUser, IconLock } from "@tabler/icons-react";
+
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 

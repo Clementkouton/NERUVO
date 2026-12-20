@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
+import {
+  IconCircleCheck,
+  IconCertificate,
+  IconSchool,
+  IconUser,
+  IconCalendarEvent,
+  IconShieldCheck,
+} from "@/lib/icons";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { IconCircleCheck, IconCertificate, IconSchool, IconUser, IconCalendarEvent, IconShieldCheck } from "@tabler/icons-react";
+
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { formatDate } from "@/lib/utils";
@@ -28,7 +36,7 @@ export default async function VerifyCodePage({ params }: Props) {
         {certificate ? (
           <div className="card-flat overflow-hidden p-0">
             <div className="flex items-center gap-3 bg-semantic-success px-6 py-4 text-white">
-              <IconCircleCheck size={22} stroke={2.5} />
+              <IconCircleCheck size={22} />
               <div>
                 <p className="font-extrabold">Certificat authentique ✓</p>
                 <p className="text-xs opacity-90">Ce certificat existe bien dans la base NERUVO.</p>
