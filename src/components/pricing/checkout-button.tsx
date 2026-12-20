@@ -2,7 +2,12 @@
 
 // Bouton de checkout SasPay — crée un Payment PENDING puis redirige vers SasPay.
 import { useState } from "react";
-import { IconWorld, IconCrown, IconAlertTriangle } from "@tabler/icons-react";
+import {
+  IconWorld,
+  IconCrown,
+  IconAlertTriangle,
+} from "@/lib/icons";
+
 import { Button } from "@/components/ui/button";
 import type { PlanType } from "@/lib/saspay";
 

@@ -1,5 +1,11 @@
-import { IconBolt, IconSchool, IconSparkles, IconWorld } from "@tabler/icons-react";
+
 import { Button } from "@/components/ui/button";
+import {
+  IconBolt,
+  IconSchool,
+  IconSparkles,
+  IconWorld,
+} from "@/lib/icons";
 import { HeroDemo } from "./hero-demo";
 
 const STATS = [
@@ -36,7 +42,7 @@ export function Hero() {
           <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {STATS.map(s => (
               <div key={s.label} className="rounded-xl border-2 border-line-dark bg-primary-hover p-3.5">
-                <s.icon size={20} className="text-accent" stroke={2} />
+                <s.icon size={20} className="text-accent" />
                 <p className="mt-2 text-xl font-extrabold">{s.value}</p>
                 <p className="text-xs font-medium text-ink-on-dark/80">{s.label}</p>
               </div>

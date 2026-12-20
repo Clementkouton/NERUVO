@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import {
+  IconCertificate,
+  IconCopy,
+} from "@/lib/icons";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { IconCertificate, IconCopy } from "@tabler/icons-react";
+
 import { Card, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";

@@ -3,6 +3,11 @@
 // avec react-markdown + styles .md-body des leçons).
 // ============================================================
 import type { Metadata } from "next";
+import {
+  IconArrowLeft,
+  IconClockHour3,
+  IconUser,
+} from "@/lib/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -11,7 +16,6 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { IconArrowLeft, IconClockHour3, IconUser } from "@tabler/icons-react";
 
 interface Props {
   params: Promise<{ slug: string }>;

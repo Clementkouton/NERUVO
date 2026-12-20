@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
+import {
+  IconShieldCheck,
+} from "@/lib/icons";
 import type { Metadata } from "next";
-import { IconShieldCheck } from "@tabler/icons-react";
+
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 

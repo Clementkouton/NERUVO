@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import {
+  IconTarget,
+  IconBolt,
+} from "@/lib/icons";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { PRACTICE_EXERCISES } from "@/data/practice";
 import { PracticeBoard } from "@/components/practice/practice-board";
-import { IconTarget, IconBolt } from "@tabler/icons-react";
 
 export const metadata: Metadata = { title: "Pratique & Défis" };
 
