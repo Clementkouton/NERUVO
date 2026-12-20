@@ -5,12 +5,17 @@
 // NiteDay + API /api/community/nites (idempotent par jour).
 // ============================================================
 import type { Metadata } from "next";
+import {
+  IconFlame,
+  IconBolt,
+  IconCalendarHeart,
+  IconTrophy,
+} from "@/lib/icons";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { NitesGrid } from "@/components/community/nites-grid";
-import { IconFlame, IconBolt, IconCalendarHeart, IconTrophy } from "@tabler/icons-react";
 
 export const metadata: Metadata = { title: "#30NitesOfCode" };
 

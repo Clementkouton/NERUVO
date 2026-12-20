@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
+import {
+  IconTrophy,
+  IconFlame,
+  IconCrown,
+  IconBolt,
+  IconMedal,
+} from "@/lib/icons";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { IconTrophy, IconFlame, IconCrown, IconBolt, IconMedal } from "@tabler/icons-react";
+
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Classement XP" };

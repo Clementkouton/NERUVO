@@ -5,13 +5,19 @@
 // validation client + serveur (même moteur que /practice).
 // ============================================================
 import type { Metadata } from "next";
+import {
+  IconVariable,
+  IconRepeat,
+  IconMathFunction,
+  IconTable,
+  IconBolt,
+  IconTarget,
+  IconCircleCheck,
+} from "@/lib/icons";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { PRACTICE_PACKS, packExercises } from "@/data/practice";
 import { PracticeBoard } from "@/components/practice/practice-board";
-import {
-  IconVariable, IconRepeat, IconMathFunction, IconTable, IconBolt, IconTarget, IconCircleCheck,
-} from "@tabler/icons-react";
 
 export const metadata: Metadata = { title: "Packs d'Entraînement" };
 

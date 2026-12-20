@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
+import {
+  IconSettings,
+  IconCrown,
+  IconCreditCard,
+  IconCircleCheck,
+  IconClock,
+} from "@/lib/icons";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { formatFCFA, PLAN_LIFETIME } from "@/lib/plans";
-import { IconSettings, IconCrown, IconCreditCard, IconCircleCheck, IconClock } from "@tabler/icons-react";
+
 import { ProfileForm, PasswordForm } from "@/components/settings/settings-forms";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -44,7 +51,7 @@ export default async function SettingsPage() {
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         {/* Profil */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
+        <section id="profil" className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
           <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Profil</h3>
           <p className="mt-0.5 mb-4 text-xs text-slate-500 dark:text-slate-400">
             Email : <strong className="text-slate-700 dark:text-slate-300">{user.email}</strong> · Membre depuis{" "}

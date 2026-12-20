@@ -5,7 +5,14 @@
 // (modèle ChallengeSubmission, idempotent par mois).
 // ============================================================
 import type { Metadata } from "next";
-import { IconCalendarMonth, IconTrophy, IconListCheck, IconBolt, IconClock } from "@tabler/icons-react";
+import {
+  IconCalendarMonth,
+  IconTrophy,
+  IconListCheck,
+  IconBolt,
+  IconClock,
+} from "@/lib/icons";
+
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { formatDate, monthKey, timeAgo } from "@/lib/time";
