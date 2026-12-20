@@ -13,13 +13,30 @@
 //  - contexte Mentor enrichi (code + sortie + erreur)
 // ============================================================
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  IconPlayerPlay,
+  IconCircleCheck,
+  IconBulb,
+  IconRotate,
+  IconEye,
+  IconArrowLeft,
+  IconArrowRight,
+  IconBolt,
+  IconFlame,
+  IconTrophy,
+  IconX,
+  IconAward,
+  IconCrown,
+  IconBrandYoutube,
+  IconMaximize,
+  IconMinimize,
+  IconTerminal2,
+  IconAppWindow,
+  IconLoader2,
+} from "@/lib/icons";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import {
-  IconPlayerPlay, IconCircleCheck, IconBulb, IconRotate, IconEye,
-  IconArrowLeft, IconArrowRight, IconBolt, IconFlame, IconTrophy, IconX, IconAward, IconCrown,
-  IconBrandYoutube, IconMaximize, IconMinimize, IconTerminal2, IconAppWindow, IconLoader2,
-} from "@tabler/icons-react";
+
 import catalog from "@/data/catalog.json";
 import { Button } from "@/components/ui/button";
 import { Chip, ProgressBar } from "@/components/ui/card";
@@ -466,7 +483,7 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
             )}>
               <div className="flex items-center justify-between gap-2 px-1 pb-2">
                 <div className="flex rounded-xl border-2 border-line-dark bg-surface-dark-subtle p-1">
-                  {([["apercu", "Aperçu visuel", IconAppWindow], ["console", "Console JS", IconTerminal2]] as const).map(([mode, label, Ico]) => (
+                  {(["apercu", "Aperçu visuel", IconAppWindow], ["console", "Console JS", IconTerminal2]] as const).map(([mode, label, Ico]) => (
                     <button
                       key={mode}
                       type="button"
@@ -586,7 +603,7 @@ export function LessonView({ lesson, prevHref, nextHref, completed, isPro, userN
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-dark/70 p-4" onClick={() => setVictory(null)}>
           <div className="card-flat w-full max-w-md p-8 text-center" onClick={e => e.stopPropagation()}>
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-accent text-primary">
-              <IconTrophy size={32} stroke={2} />
+              <IconTrophy size={32} />
             </span>
             <h2 className="mt-4 text-2xl font-extrabold">
               {victory.already ? "Leçon déjà validée !" : "Leçon réussie !"}
