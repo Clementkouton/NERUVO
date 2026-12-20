@@ -1,9 +1,14 @@
 import { redirect, notFound } from "next/navigation";
+import {
+  IconLock,
+  IconCrown,
+  IconArrowRight,
+} from "@/lib/icons";
 import type { Metadata } from "next";
 import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { LessonView } from "@/components/learn/lesson-view";
-import { IconLock, IconCrown, IconArrowRight } from "@tabler/icons-react";
+
 import { Button } from "@/components/ui/button";
 import { formatFCFA, PLAN_LIFETIME } from "@/lib/plans";
 import type { LessonValidationRules } from "@/lib/validate";

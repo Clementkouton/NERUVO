@@ -1,4 +1,9 @@
-import { IconMessageCircle, IconRobot, IconShieldCheck, IconBulb } from "@tabler/icons-react";
+import {
+  IconMessageCircle,
+  IconRobot,
+  IconShieldCheck,
+  IconBulb,
+} from "@/lib/icons";
 
 const PRINCIPLES = [
   {
@@ -14,7 +19,7 @@ const PRINCIPLES = [
   {
     icon: IconRobot,
     title: "Propulsé par Groq",
-    text: "Modèle GPT-OSS 120B en streaming temps réel sur /api/mentor/chat (repli automatique GPT-OSS 20B puis Qwen3 27B). Plan Explorateur : 10 messages par jour — Pro : illimité.",
+    text: "Modèle llama-3.3-70b en streaming temps réel sur /api/mentor/chat. Plan Explorateur : 10 messages par jour — Pro : illimité.",
   },
 ];
 
@@ -44,7 +49,7 @@ export function MentorSection() {
             {PRINCIPLES.map(p => (
               <div key={p.title} className="flex gap-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-line-light bg-surface-subtle text-primary dark:border-line-dark dark:bg-surface-dark dark:text-accent">
-                  <p.icon size={22} stroke={2} />
+                  <p.icon size={22} />
                 </span>
                 <div>
                   <h3 className="font-bold">{p.title}</h3>
@@ -62,7 +67,7 @@ export function MentorSection() {
             </span>
             <div>
               <p className="text-sm font-bold">Mentor NERUVO</p>
-              <p className="text-xs font-semibold text-semantic-success">● En ligne — GPT-OSS 120B (Groq)</p>
+              <p className="text-xs font-semibold text-semantic-success">● En ligne — llama-3.3-70b (Groq)</p>
             </div>
           </div>
           <div className="mt-4 space-y-3">

@@ -4,12 +4,15 @@
 // Bouton « Tester » : exécution sandbox JS/HTML côté navigateur.
 // ============================================================
 import type { Metadata } from "next";
+import {
+  IconPresentation,
+  IconLogin,
+} from "@/lib/icons";
 import { prisma } from "@/lib/prisma";
 import { timeAgo } from "@/lib/time";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ShowcaseGrid, type ShowcaseItem } from "@/components/community/showcase-grid";
-import { IconPresentation, IconLogin } from "@tabler/icons-react";
 
 export const metadata: Metadata = { title: "Vitrine de Projets" };
 

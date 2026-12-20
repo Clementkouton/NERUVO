@@ -4,8 +4,15 @@
 // grille d'évaluation) tirés de src/data/builds.ts.
 // ============================================================
 import Link from "next/link";
+import {
+  IconRocket,
+  IconBolt,
+  IconListCheck,
+  IconArrowRight,
+  IconVideo,
+} from "@/lib/icons";
 import { BUILDS } from "@/data/builds";
-import { IconRocket, IconBolt, IconListCheck, IconArrowRight, IconVideo } from "@tabler/icons-react";
+
 import { Chip } from "@/components/ui/card";
 
 const FEATURED = BUILDS.slice(0, 3);

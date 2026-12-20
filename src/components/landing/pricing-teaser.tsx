@@ -1,5 +1,10 @@
-import { IconCheck, IconCrown, IconRocket } from "@tabler/icons-react";
+
 import { Button } from "@/components/ui/button";
+import {
+  IconCheck,
+  IconCrown,
+  IconRocket,
+} from "@/lib/icons";
 
 const PLANS = [
   {
@@ -62,7 +67,7 @@ export function PricingTeaser() {
             )}
             <div className="flex items-center gap-3">
               <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${plan.highlight ? "bg-accent text-primary" : "bg-primary text-white"}`}>
-                <plan.icon size={22} stroke={2} />
+                <plan.icon size={22} />
               </span>
               <div>
                 <h3 className="text-lg font-extrabold">{plan.name}</h3>
@@ -75,7 +80,7 @@ export function PricingTeaser() {
             <ul className="mt-6 space-y-2.5">
               {plan.features.map(f => (
                 <li key={f} className="flex items-start gap-2 text-sm leading-6">
-                  <IconCheck size={16} className={`mt-1 shrink-0 ${plan.highlight ? "text-accent" : "text-semantic-success"}`} stroke={2.5} />
+                  <IconCheck size={16} className={`mt-1 shrink-0 ${plan.highlight ? "text-accent" : "text-semantic-success"}`} />
                   <span className={plan.highlight ? "text-ink-on-dark/90" : "text-ink-muted dark:text-ink-dark-muted"}>{f}</span>
                 </li>
               ))}
